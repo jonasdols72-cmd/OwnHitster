@@ -2413,6 +2413,21 @@ var qrcode = function() {
 }));
 </script>
 <script>
+(function(){
+  const p=new URLSearchParams(location.search);
+  const vid=p.get('yd');
+  if(!vid||!/^[\w-]{11}$/.test(vid))return;
+  const t=Math.max(0,parseInt(p.get('t')||'0',10)||0);
+  const target='https://youtu.be/'+vid+(t>0?('?t='+t):'');
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.body.innerHTML='<main style="max-width:480px;margin:40px auto;text-align:center;padding:20px"><div style="background:#fff;border:2px solid #1c1713;border-radius:20px;padding:24px"><h1 style="font-size:28px;margin-bottom:8px">Handy umdrehen!</h1><p>YouTube öffnet sich in <b id="yc">2</b> Sekunden – kein Spoilern.</p><p style="margin-top:16px"><a id="yl" href="'+target+'" style="display:inline-block;background:#1c1713;color:#fff;padding:12px 22px;border-radius:999px;font-weight:800;text-decoration:none">Jetzt zu YouTube</a></p></div></main>';
+    let left=2;
+    const iv=setInterval(()=>{left--;const el=document.getElementById('yc');if(el&&left>0)el.textContent=String(left)},1000);
+    setTimeout(()=>{clearInterval(iv);location.replace(target)},2000);
+  });
+})();
+</script>
+<script>
 {
 /* Songliste: [Interpret, Titel, Jahr, Genre-Nummer, YouTube-ID rückwärts] */
 const SONGS=[["Queen","Bohemian Rhapsody",1975,0,"QZcMIzUr9Jf"],
@@ -3076,7 +3091,7 @@ function draw(){
   const showQr=(G.qrOn!==false)&&!G.revealed;
   $('qr').hidden=!showQr;
   if(showQr){
-    const startSec=cfg.startSec??30; const ytUrl='https://youtu.be/'+rev(G.card)+(startSec>0?`?t=${startSec}`:'');
+    const startSec=cfg.startSec??30; const base=location.href.split('#')[0].split('?')[0]; const ytUrl=base+'?yd='+encodeURIComponent(rev(G.card))+(startSec>0?`&t=${startSec}`:'');
     const url=G.qrMode==='app'?(location.href.split('#')[0]+'#p='+enc(G.card)):ytUrl;
     $('qr').innerHTML=qrSvg(url)+`<div class="note" style="font-size:12px;margin-top:4px;text-align:center">${G.qrMode==='app'?'App-Player-Link':'Direkt zu YouTube (Premium)'}</div>`;
   }
@@ -3161,7 +3176,7 @@ function menu(){ open(`<h2>Menü</h2><div class="list" style="margin-top:14px"><
 function qrSheet(){
   const list=pool().slice(0,50);
   const cards=list.map(s=>{
-    const startSec=cfg.startSec??30; const url='https://youtu.be/'+rev(s[4])+(startSec>0?`?t=${startSec}`:'');
+    const startSec=cfg.startSec??30; const base=location.href.split('#')[0].split('?')[0]; const url=base+'?yd='+encodeURIComponent(rev(s[4]))+(startSec>0?`&t=${startSec}`:'');
     const q=qrcode(0,'M');q.addData(url);q.make();
     return `<div class="qrcard"><b>${s[2]}</b><br><small>${esc(s[1])}</small>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<small>${esc(s[0])}</small></div>`;
   }).join('');
@@ -3225,7 +3240,35 @@ function route(){
     $('remote').innerHTML='<h1 style="text-align:center;margin:12px 0">Hört gut zu!</h1><div id="rs"></div><p id="rhint" role="status" style="text-align:center"></p><div class="row ctl"><button class="go" id="pp" data-do="rplay" style="min-height:58px;font-size:20px">Abspielen</button><button data-do="rre">Von vorn</button></div><p style="text-align:center">Stoppt automatisch nach '+(cfg.maxSec||45)+' Sekunden.</p>';
     $('rs').append($('stage'));
   }
-  $('qr').hidden=$('front').hidden=true; P.play(id); return true;
+  $('qr').hidden=$('front').hidden=true;
+  if(route.tid){clearTimeout(route.tid);route.tid=0}
+  const rs=$('rs');
+  let gate=$('delayGate');
+  if(!gate){
+    gate=document.createElement('div');
+    gate.id='delayGate';
+    gate.style.cssText='text-align:center;padding:18px 14px;border-radius:16px;background:#fff;border:2px solid var(--ink);margin:10px auto;max-width:340px';
+    rs.parentNode.insertBefore(gate,rs);
+  }
+  rs.hidden=true;
+  gate.hidden=false;
+  let left=2;
+  gate.innerHTML='<p style="font-weight:800;margin:0 0 8px">Handy umdrehen – kein Spoilern!</p><p id="delayCount" style="font:400 36px/1 var(--big);margin:4px 0">'+left+'</p><button id="delayNow" type="button" style="margin-top:8px">Jetzt abspielen</button>';
+  const startNow=()=>{
+    if(route.tid){clearTimeout(route.tid);route.tid=0}
+    if(route.iv){clearInterval(route.iv);route.iv=0}
+    gate.hidden=true;
+    rs.hidden=false;
+    P.play(id);
+  };
+  $('delayNow').onclick=startNow;
+  route.iv=setInterval(()=>{
+    left--;
+    const c=$('delayCount');
+    if(c&&left>0)c.textContent=String(left);
+  },1000);
+  route.tid=setTimeout(startNow,2000);
+  return true;
 }
 addEventListener('hashchange',route);
 if(!route()){ draw(); if(G)P.init(); }
