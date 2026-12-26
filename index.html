@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f5c21b">
+<title>Plattenjahr</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231c1713'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e2382b'/%3E%3Ccircle cx='16' cy='16' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5c21b;--ink:#1c1713;--paper:#fff;--red:#d42f22;--dim:#5b4a16;--big:"Bowlby One","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+main,header{max-width:760px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:8px}
+h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,52px)}h2{font-size:26px}h3{font-size:18px;margin:26px 0 10px}
+p{margin:8px 0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:9px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:800;cursor:pointer;line-height:1.2}
+button.go{background:var(--ink);color:#fff}
+button.link{background:none;border-color:transparent;text-decoration:underline;padding:9px 10px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{width:100%;min-height:46px;font-size:17px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1 1 150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.modes button{border-radius:16px;text-align:left;padding:12px 16px}
+.modes span{display:block;font-weight:400;font-size:15px;line-height:1.35;margin-top:3px}
+.note{font-size:15px;color:var(--dim)}
+.warn{background:var(--red);color:#fff;border-radius:14px;padding:12px 16px}
+.teams{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.team{flex:0 0 auto;border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-size:15px;line-height:1.35}
+.team.on{background:var(--ink);color:#fff}
+.team b{display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Karte */
+#stage{position:relative;width:min(100%,340px);aspect-ratio:1;margin:6px auto 14px}
+#sleeve{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:var(--ink);box-shadow:0 8px 0 #0002}
+#ytbox{position:absolute;inset:20%}
+#ytbox iframe,#ytbox>div{width:100%;height:100%;border:0;display:block}
+#disc{position:absolute;inset:0;background:var(--ink)}
+#disc svg{width:100%;height:100%;display:block}
+#disc.spin .vinyl{animation:r 3.2s linear infinite;transform-origin:160px 160px}
+@keyframes r{to{transform:rotate(360deg)}}
+#stage.tap #disc{pointer-events:none}
+#qr{position:absolute;inset:0;background:#fff;display:grid;place-content:center;padding:24px;border-radius:20px;border:2px solid var(--ink)}
+#qr svg{width:min(72vw,280px);height:auto;display:block}
+#front{position:absolute;inset:0;border-radius:20px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:24px 20px;animation:in .3s ease-out}
+@keyframes in{from{transform:scale(.92) rotate(-3deg)}to{transform:none}}
+#front .y{font:400 84px/1 var(--big)}
+#front b{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+#front i{font-size:18px;line-height:1.25}
+.ctl{justify-content:center;margin-bottom:10px}
+#hint{text-align:center;min-height:1.5em}
+/* Zeitstrahl */
+#line{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:10px 16px 16px;margin:0 -16px;scroll-behavior:smooth;border-top:6px solid var(--ink)}
+.tile{flex:0 0 104px;min-height:124px;border-radius:12px;color:#fff;padding:9px;display:flex;flex-direction:column;font-size:13px;line-height:1.25}
+.tile strong{font:400 25px/1.1 var(--big);margin-bottom:5px}
+.tile b,.tile span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.tile.new{outline:4px solid var(--ink);outline-offset:2px}
+.slot{flex:0 0 50px;border-radius:12px;border:2px dashed var(--ink);background:#fff6;padding:0;font-size:24px}
+.slot.on{flex-basis:84px;background:var(--ink);color:#fff;border-style:solid;font-size:15px}
+.slot.steal{flex-basis:84px;background:var(--red);color:#fff;border-style:solid;font-size:15px}
+#act{display:grid;gap:10px;margin-top:8px}
+#act .go{min-height:56px;font-size:19px}
+.res{border-radius:16px;padding:14px 18px;background:var(--paper)}
+.res h2{margin-bottom:4px}
+.res.bad{background:var(--red);color:#fff}
+dialog{border:0;border-radius:20px;padding:22px;width:min(100% - 24px,560px);max-height:88dvh;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#1c1713b3}
+dialog ul{padding-left:20px;margin:6px 0}dialog li{margin:5px 0}
+.songs{list-style:none;padding:0!important;margin:12px 0}
+.songs li{display:flex;gap:10px;align-items:center;border-top:1px solid #1c171333;padding:7px 0;margin:0;font-size:15px;line-height:1.3}
+.songs li>span{flex:1}.songs button{min-height:44px;font-size:14px;padding:6px 12px}
+.songs .off{opacity:.5}
+.list{display:grid;gap:10px}
+.win{text-align:center;padding-top:20px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}
+.qrcard{border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:center;background:#fff;break-inside:avoid}
+.qrcard svg{width:130px;height:130px;display:block;margin:6px auto}
+@media print{header,#setup,#game,#remote,dialog p button,.noprint{display:none!important}dialog{position:static;max-height:none;width:100%;border:0;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><h2 style="flex:1">Plattenjahr</h2><button id="menuBtn">Menü</button></header>
+<main>
+  <section id="setup"></section>
+
+  <section id="game" hidden>
+    <div class="teams" id="teams"></div>
+    <h2 id="who"></h2>
+    <div id="stage">
+      <div id="sleeve"><div id="ytbox"><div id="yt"></div></div>
+        <div id="disc"><svg viewBox="0 0 320 320" aria-hidden="true"><g class="vinyl"><circle cx="160" cy="160" r="150" fill="#2b2420"/><g fill="none" stroke="#473d36" stroke-width="1.5"><circle cx="160" cy="160" r="138"/><circle cx="160" cy="160" r="126"/><circle cx="160" cy="160" r="114"/><circle cx="160" cy="160" r="102"/><circle cx="160" cy="160" r="90"/><circle cx="160" cy="160" r="78"/></g><path d="M160 160 60 48A150 150 0 0 1 118 16ZM160 160l100 112a150 150 0 0 1-58 32Z" fill="#fff" opacity=".08"/><circle cx="160" cy="160" r="58" fill="#d42f22"/><path d="M160 102a58 58 0 0 1 58 58h-58Z" fill="#f5c21b"/><text x="160" y="196" text-anchor="middle" fill="#fff" font-family="Bowlby One,Arial Black,sans-serif" font-size="22">? ? ?</text><circle cx="160" cy="160" r="7" fill="#1c1713"/></g></svg></div>
+      </div>
+      <div id="qr" hidden></div>
+      <div id="front" hidden></div>
+    </div>
+    <p id="hint" role="status"></p>
+    <div class="row ctl" id="ctl"></div>
+    <div id="line"></div>
+    <div id="act"></div>
+  </section>
+
+  <section id="remote" hidden></section>
+</main>
+<dialog id="dlg"></dialog>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+{
+/* Songliste: [Interpret, Titel, Jahr, Genre-Nummer, YouTube-ID rückwärts] */
+const SONGS=[["Queen","Bohemian Rhapsody",1975,0,"QZcMIzUr9Jf"],
+["Queen","Don't Stop Me Now",1978,0,"MgmLwKwGzgH"],
+["Queen","Another One Bites The Dust",1980,0,"U3sfoSYYLt1"],
+["Queen","We Will Rock You",1977,0,"kz1Ge-NYJt-"],
+["AC/DC","Highway to Hell",1979,0,"oekNy0T284l"],
+["AC/DC","Thunderstruck",1990,0,"Mnlgd14CA2v"],
+["Guns N' Roses","Sweet Child O' Mine",1987,0,"4cRMMIgO7w1"],
+["Guns N' Roses","Paradise City",1987,0,"wiBllXG6mbR"],
+["Guns N' Roses","Welcome To The Jungle",1987,0,"gvW2Jz2jt1o"],
+["Bon Jovi","Livin' On A Prayer",1986,0,"QBlDW1cydBY"],
+["Bon Jovi","It's My Life",2000,0,"w7RvWzqeZyV"],
+["Bon Jovi","You Give Love A Bad Name",1986,0,"QH9zpTV3cqA"],
+["Nirvana","Smells Like Teen Spirit",1991,0,"gekiofbKWTh"],
+["Nirvana","Come As You Are",1991,0,"o7xe-9Znbav"],
+["The Rolling Stones","Paint It Black",1966,0,"gqMghQXri4O"],
+["The Rolling Stones","(I Can't Get No) Satisfaction",1965,0,"0iDzFlxPIrn"],
+["The Rolling Stones","Start Me Up",1981,0,"EYKfS-JglzZ"],
+["The Rolling Stones","Angie",1973,0,"YveKU-FBLVa"],
+["The Beatles","Let It Be",1970,0,"4MN9YBEfYDQ"],
+["The Beatles","Yellow Submarine",1966,0,"AaM3_FFTu2m"],
+["Led Zeppelin","Whole Lotta Love",1969,0,"8kVS6CnBbiH"],
+["Led Zeppelin","Stairway to Heaven",1971,0,"4IUizxo3FkQ"],
+["Deep Purple","Smoke On The Water",1972,0,"U6bExUxX3L1"],
+["Pink Floyd","Another Brick In The Wall",1979,0,"Yz2jBT9XxrH"],
+["Eagles","Hotel California",1976,0,"08LYrk5SicB"],
+["Creedence Clearwater Revival","Fortunate Son",1969,0,"AiPgA_xjiWZ"],
+["Steppenwolf","Born To Be Wild",1968,0,"U897608Pvgi"],
+["Survivor","Eye Of The Tiger",1982,0,"4VsenFPJPtb"],
+["Europe","The Final Countdown",1986,0,"wcVmRcN-Kj9"],
+["Journey","Don't Stop Believin'",1981,0,"sgpGCarc8k1"],
+["Toto","Africa",1982,0,"YaqZvNibQTF"],
+["Toto","Hold The Line",1978,0,"I-rBvp3rgth"],
+["Foreigner","I Want To Know What Love Is",1984,0,"wsh7v_1rP3r"],
+["Bruce Springsteen","Born In The U.S.A.",1984,0,"QJF3d4RWhPE"],
+["Bruce Springsteen","Dancing In The Dark",1984,0,"8wbceM_SNc8"],
+["Dire Straits","Money For Nothing",1985,0,"0Lc_DUR2PTw"],
+["Dire Straits","Sultans Of Swing",1978,0,"U4OZ7JIff0h"],
+["The Police","Every Breath You Take",1983,0,"szpKguaGOMO"],
+["The Police","Roxanne",1978,0,"QQRzkG7c1T3"],
+["U2","With Or Without You",1987,0,"ETo7oIHeNju"],
+["U2","One",1991,0,"0r7frrcEjtf"],
+["R.E.M.","Losing My Religion",1991,0,"o9mPWAB6afE"],
+["Red Hot Chili Peppers","Under the Bridge",1991,0,"oBcgXMhovLG"],
+["Oasis","Wonderwall",1995,0,"ELuDfYZjdVF"],
+["Blur","Song 2",1997,0,"ks6MaKvBbSS"],
+["Radiohead","Creep",1992,0,"kfgyyNRzkFX"],
+["The Cranberries","Zombie",1994,0,"stUJk4agjE6"],
+["Green Day","Basket Case",1994,0,"0P9xrYdEjKV"],
+["Green Day","Boulevard Of Broken Dreams",2004,0,"gOOntHWb8WQ"],
+["The Offspring","Pretty Fly",1998,0,"8qclK_-RTtQ"],
+["blink-182","All The Small Things",1999,0,"wqPzpZR5tH9"],
+["Foo Fighters","Everlong",1997,0,"Y1r-K-P7GBe"],
+["Foo Fighters","The Pretender",2007,0,"QJTuut9QjBS"],
+["Coldplay","Viva La Vida",2008,0,"EPWx1mkZgvd"],
+["The White Stripes","Seven Nation Army",2003,0,"YmlebDdQ2J0"],
+["The Killers","Mr. Brightside",2003,0,"EBNCwtFGdGg"],
+["Kings of Leon","Sex on Fire",2008,0,"0pwIwrhH0FR"],
+["Nickelback","How You Remind Me",2001,0,"057lLkkLShh"],
+["Imagine Dragons","Believer",2017,0,"ccrywZhftw7"],
+["Meat Loaf","I'd Do Anything For Love",1993,0,"gZCrhQ1ueOk"],
+["Aerosmith","Dream On",1973,0,"Y97WGkutDJi"],
+["Joan Jett & The Blackhearts","I Love Rock 'N Roll",1981,0,"8fnT6RzasMw"],
+["Billy Idol","Rebel Yell",1983,0,"I_VayuvhpdV"],
+["Lenny Kravitz","Are You Gonna Go My Way",1993,0,"Q0V2W1dChL8"],
+["Alanis Morissette","Ironic",1995,0,"kcJsTVXIb4H"],
+["Elvis Presley","Jailhouse Rock",1957,0,"Ev-bfOOUspP"],
+["Elvis Presley","Hound Dog",1956,0,"QFGrnoUDwYc"],
+["Chuck Berry","Johnny B. Goode",1958,0,"MnWICC4Y9-Y"],
+["Metallica","Nothing Else Matters",1991,1,"AbhPY7Ua9l9"],
+["Metallica","Enter Sandman",1991,1,"483cDL-E-DC"],
+["Metallica","Master Of Puppets",1986,1,"gDJc9Umzo0E"],
+["Iron Maiden","The Trooper",1983,1,"Q2Js3HXgb4X"],
+["Iron Maiden","Fear Of The Dark",1992,1,"wz1qNn5b23p"],
+["Black Sabbath","Paranoid",1970,1,"oJa19-Fnaq0"],
+["Ozzy Osbourne","Crazy Train",1980,1,"wP81m5vFDMt"],
+["Motörhead","Ace Of Spades",1980,1,"g6YE1nWvbm3"],
+["Judas Priest","Breaking The Law",1980,1,"UUrwLWT793L"],
+["Scorpions","Rock You Like A Hurricane",1984,1,"01a9yct1Py6"],
+["Scorpions","Wind Of Change",1990,1,"QmasxKJjR4n"],
+["Alice Cooper","Poison",1989,1,"wwdCtL1j4qQ"],
+["Kiss","I Was Made For Lovin' You",1979,1,"43fianAJf21"],
+["Twisted Sister","We're Not Gonna Take It",1984,1,"IaRPVWkcmx4"],
+["Rage Against The Machine","Killing In The Name",1992,1,"QxylhVzaXWb"],
+["Linkin Park","In The End",2000,1,"4zO4FUPXTVe"],
+["Limp Bizkit","Rollin'",2000,1,"8Y-2OkX7XMA"],
+["Korn","Freak On A Leash",1998,1,"cKm2VDNrGRj"],
+["Slipknot","Duality",2004,1,"ccHppuvs76L"],
+["System Of A Down","Chop Suey!",2001,1,"Ye8eOBpFvSC"],
+["Rammstein","Engel",1997,1,"YEWO8vzQr2x"],
+["Papa Roach","Last Resort",2000,1,"8MPjtNpSl0j"],
+["Evanescence","Bring Me To Life",2003,1,"MYQTgGaaxY3"],
+["Nightwish","Nemo",2004,1,"ckFyJFpdBIk"],
+["Disturbed","The Sound Of Silence",2015,1,"4l2t7g-gD9u"],
+["Disturbed","Down With The Sickness",2000,1,"wfdwx0TTL90"],
+["Faith No More","Epic",1989,1,"02NsKMVPqkW"],
+["Megadeth","Symphony Of Destruction",1992,1,"MMC3p_Zgczz"],
+["HIM","Join Me In Death",1999,1,"0LfZ4qahNiy"],
+["Van Halen","Jump",1983,1,"sT7_Ktop-qb"],
+["Whitesnake","Here I Go Again",1987,1,"gCO1MHR8FyW"],
+["ABBA","Waterloo",1974,2,"4nkkNiC9_jS"],
+["ABBA","Mamma Mia",1975,2,"IN9f8efzfnu"],
+["ABBA","Gimme! Gimme! Gimme!",1979,2,"EeVbdHoLjEX"],
+["Michael Jackson","Billie Jean",1982,2,"AuTEVDQE4rK"],
+["Michael Jackson","Beat It",1982,2,"0eQoDFUxdRo"],
+["Madonna","Like A Prayer",1989,2,"IGDKy8kIr_b"],
+["Madonna","Hung Up",2005,2,"EbeR-_mGO02"],
+["Madonna","Material Girl",1984,2,"8P2RPYDl-p6"],
+["Madonna","Vogue",1990,2,"IqDOiASQJuG"],
+["Prince","Purple Rain",1984,2,"sMl_biCv743"],
+["Prince","Kiss",1986,2,"oyDsIfvEt9H"],
+["George Michael","Careless Whisper",1984,2,"Qe1QrsDwGzi"],
+["Wham!","Wake Me Up Before You Go-Go",1984,2,"k9CBoQcGD5c"],
+["Cyndi Lauper","Girls Just Want To Have Fun",1983,2,"48qAsaE5rRj"],
+["Cyndi Lauper","Time After Time",1983,2,"UNJsuB7YQdV"],
+["Whitney Houston","I Wanna Dance With Somebody",1987,2,"QRNad3K-2di"],
+["Whitney Houston","I Will Always Love You",1992,2,"QbC022jz0Pt"],
+["Tina Turner","What's Love Got To Do With It",1984,2,"sZjxTHcFpGo"],
+["Tina Turner","The Best",1989,2,"Mdp2ei8E5CG"],
+["a-ha","Take On Me",1984,2,"419cbX11Vjd"],
+["Eurythmics","Sweet Dreams",1983,2,"8NeLPq7ghRe"],
+["Depeche Mode","Enjoy The Silence",1990,2,"YcGd7CrKSGa"],
+["Depeche Mode","Personal Jesus",1989,2,"Ib1OTaNrx1u"],
+["Depeche Mode","Just Can't Get Enough",1981,2,"EDN-QAfBF6_"],
+["Soft Cell","Tainted Love",1981,2,"QkoHFlZqygT"],
+["Rick Astley","Never Gonna Give You Up",1987,2,"QcXgW9w4wQd"],
+["Kim Wilde","Kids In America",1981,2,"MbG6_QpKYB8"],
+["Culture Club","Karma Chameleon",1983,2,"wWXIIL9AcmJ"],
+["Modern Talking","Cheri Cheri Lady",1985,2,"sbTP6-SUvNe"],
+["Alphaville","Forever Young",1984,2,"QoUr8oDvRHY"],
+["Alphaville","Big in Japan",1984,2,"UzUSAN2u6lt"],
+["Sandra","Maria Magdalena",1985,2,"AXk_X1U86uC"],
+["Phil Collins","In The Air Tonight",1981,2,"AJrPT0jDAkY"],
+["Elton John","I'm Still Standing",1983,2,"s2DqriBVwHZ"],
+["Elton John","Rocket Man",1972,2,"kDhT6GCBVtD"],
+["Billy Joel","Uptown Girl",1983,2,"QVn0tceO0-o"],
+["Billy Joel","Piano Man",1973,2,"QDIdTlTjVwQ"],
+["David Bowie","Heroes",1977,2,"IYhN2MukgXl"],
+["David Bowie","Let's Dance",1983,2,"Ig_cJBk_DbV"],
+["Kate Bush","Running Up That Hill",1985,2,"Itl9t1MNwYH"],
+["Kate Bush","Wuthering Heights",1978,2,"Auv1eZ-2sp0"],
+["Sinéad O'Connor","Nothing Compares 2 U",1990,2,"kugen06FE-0"],
+["Roxette","The Look",1988,2,"IlFiNZ7IVlL"],
+["Ace Of Base","All That She Wants",1992,2,"MFvzBBit37d"],
+["Spice Girls","Wannabe",1996,2,"Qjw51FiILJg"],
+["Backstreet Boys","I Want It That Way",1999,2,"kQnal1EJKa-"],
+["Backstreet Boys","Everybody",1997,2,"EGCX1HIY74J"],
+["*NSYNC","Bye Bye Bye",2000,2,"4EQTghSN72C"],
+["Take That","Back For Good",1995,2,"wCT8OCtCI2N"],
+["Britney Spears","...Baby One More Time",1998,2,"cvg4q2viN19"],
+["Britney Spears","Toxic",2003,2,"UT7kVwxuZOL"],
+["Christina Aguilera","Genie In A Bottle",1999,2,"AXNBDqgWDIk"],
+["Celine Dion","My Heart Will Go On",1997,2,"0w1o3dsHFb9"],
+["Natalie Imbruglia","Torn",1997,2,"IGgiJczkJOU"],
+["No Doubt","Don't Speak",1995,2,"YjblAEnIel1"],
+["Robbie Williams","Angels",1997,2,"EtgiwR8AL5u"],
+["Robbie Williams","Feel",2002,2,"gsntqypt_Ke"],
+["Kylie Minogue","Can't Get You Out Of My Head",2001,2,"gBPvwvANAYu"],
+["Shakira","Whenever, Wherever",2001,2,"EZ43jjyHRew"],
+["Shakira","Hips Don't Lie",2006,2,"w2wOH-d6jOn"],
+["Avril Lavigne","Complicated",2002,2,"knt1tr9btTD"],
+["Avril Lavigne","Sk8er Boi",2002,2,"k9V7b2n3yIT"],
+["Las Ketchup","The Ketchup Song",2002,2,"QfSrA896TMA"],
+["P!nk","So What",2008,2,"QrWlTqZFfJF"],
+["Amy Winehouse","Rehab",2006,2,"cu1Rp8pZmUK"],
+["Amy Winehouse","Back To Black",2006,2,"8ZZ93ELfAJT"],
+["James Blunt","You're Beautiful",2004,2,"wLN0Tmh4N0i"],
+["Lady Gaga","Poker Face",2008,2,"oSYNjoLGSEb"],
+["Lady Gaga","Bad Romance",2009,2,"I0lyeZY4Orq"],
+["Katy Perry","I Kissed A Girl",2008,2,"wywHTqbTvsu"],
+["Katy Perry","Firework",2010,2,"wIqadBMuJGQ"],
+["Katy Perry","Hot N Cold",2008,2,"456qsupNHTk"],
+["Adele","Rolling In The Deep",2010,2,"oSQ0R-OjtDb"],
+["Adele","Someone Like You",2011,2,"0QoQQW3lQLh"],
+["Adele","Hello",2015,2,"w7XJPOnU8iE"],
+["Bruno Mars","Just The Way You Are",2010,2,"IR2adCuyzBH"],
+["Bruno Mars","Locked Out Of Heaven",2012,2,"0jkCBg-Af-e"],
+["Mark Ronson feat. Bruno Mars","Uptown Funk",2014,2,"0mDqXbY0fPO"],
+["Carly Rae Jepsen","Call Me Maybe",2011,2,"ciAxr-RaNWf"],
+["Gotye feat. Kimbra","Somebody That I Used To Know",2011,2,"IOBBg8KZZF2"],
+["Taylor Swift","Shake It Off",2014,2,"MJ_h6tolWfn"],
+["Taylor Swift","Blank Space",2014,2,"gVV9EEhRO-e"],
+["Taylor Swift","Anti-Hero",2022,2,"ErF7z52NwGg"],
+["Ed Sheeran","Shape Of You",2017,2,"8xvdJGNWwGJ"],
+["Justin Bieber","Sorry",2015,2,"EFd2Sgv_hRf"],
+["Justin Bieber","Baby",2010,2,"wTMi-TJYWqG"],
+["Miley Cyrus","Wrecking Ball",2013,2,"sXXwdvAHFRm"],
+["Miley Cyrus","Flowers",2023,2,"Y57a9WmNK7G"],
+["Dua Lipa","New Rules",2017,2,"UyNvSdagq2k"],
+["Dua Lipa","Levitating",2020,2,"wK-eQfZcVUT"],
+["Billie Eilish","Bad Guy",2019,2,"ICjUOMgfDyD"],
+["Harry Styles","As It Was",2022,2,"Q6y4ukk3v5H"],
+["Harry Styles","Watermelon Sugar",2019,2,"Qb1z5Du3x-7"],
+["The Weeknd","Blinding Lights",2019,2,"QulXO4X8IHf"],
+["Olivia Rodrigo","drivers license",2021,2,"8TGLprkhJNt"],
+["Sabrina Carpenter","Espresso",2024,2,"E5Mtst-ilVe"],
+["Pharrell Williams","Happy",2013,2,"sXB_N6eSZbZ"],
+["Sia","Chandelier",2014,2,"MT-UBrBPjv2"],
+["Lorde","Royals",2012,2,"ctBs6hKIcln"],
+["Lewis Capaldi","Someone You Loved",2018,2,"EU5RsceLBAz"],
+["Luis Fonsi feat. Daddy Yankee","Despacito",2017,2,"kF5wik7PQJk"],
+["PSY","Gangnam Style",2012,2,"wOWZuTYDgA4"],
+["Lou Bega","Mambo No. 5",1999,2,"wncEX3NL_KE"],
+["Los Del Rio","Macarena",1993,2,"YKE0QJ1dvz2"],
+["O-Zone","Dragostea Din Tei",2003,2,"cRgyGh7Qkuu"],
+["Benson Boone","Beautiful Things",2024,2,"AaPpwwSR_aO"],
+["Teddy Swims","Lose Control",2023,2,"wqUqRX_EwPO"],
+["Rosé & Bruno Mars","APT.",2024,2,"040xeIn2rke"],
+["Bee Gees","Stayin' Alive",1977,3,"c27MLwfzFNf"],
+["Gloria Gaynor","I Will Survive",1978,3,"UyO3c1eWYd6"],
+["Village People","Y.M.C.A.",1978,3,"k2w5S0OO9SC"],
+["Donna Summer","Hot Stuff",1979,3,"UNJauNPachK"],
+["Donna Summer","I Feel Love",1977,3,"c2V6qKCcNTn"],
+["Boney M.","Daddy Cool",1976,3,"YfB7pQLAoYr"],
+["Boney M.","Rasputin",1978,3,"QmkZokA1y61"],
+["Earth, Wind & Fire","September",1978,3,"kYIdnd960sG"],
+["Chic","Le Freak",1978,3,"gq_vFdb7PK7"],
+["Sister Sledge","We Are Family",1979,3,"EepYfN2YGyu"],
+["Stevie Wonder","Superstition",1972,3,"MI1OCHemt_7"],
+["Aretha Franklin","Respect",1967,3,"weQ4u8Jyai9"],
+["Marvin Gaye","I Heard It Through The Grapevine",1968,3,"oHoEfpn3GWV"],
+["Ben E. King","Stand By Me",1961,3,"EjJVQ7LNZwh"],
+["Ray Charles","Hit The Road Jack",1961,3,"sED0O5pWnrS"],
+["James Brown","I Got You",1965,3,"09pm-uhidTp"],
+["The Weather Girls","It's Raining Men",1982,3,"sg7VGDel6x4"],
+["Bill Withers","Ain't No Sunshine",1971,3,"oacS0HifKuY"],
+["Kool & The Gang","Celebration",1980,3,"M6YyFUfjwG3"],
+["The Temptations","My Girl",1964,3,"cCc-uv1Ibzs"],
+["Bob Marley","Could You Be Loved",1980,3,"UZmzh1pjgO1"],
+["Barry White","You're The First, The Last, My Everything",1974,3,"oYEFhvRmz7E"],
+["Eminem","The Real Slim Shady",2000,4,"w1_7_UH5OJe"],
+["Eminem","Without Me",2002,4,"YH3QDmvUkVY"],
+["Eminem","Stan",2000,4,"8oPufP0QqIH"],
+["50 Cent","In Da Club",2003,4,"YK5iJAiUXV_"],
+["50 Cent","Candy Shop",2005,4,"AB51dInncRS"],
+["Snoop Dogg","Drop It Like It's Hot",2004,4,"4Xn3ieQVUtG"],
+["2Pac feat. Dr. Dre","California Love",1995,4,"cRvL9Tn_Soj"],
+["Coolio feat. L.V.","Gangsta's Paradise",1995,4,"AEARNHq_0wT"],
+["The Notorious B.I.G.","Hypnotize",1997,4,"U-EYAXPiElg"],
+["Cypress Hill","Insane In The Brain",1993,4,"0NCJnw8BjiR"],
+["House Of Pain","Jump Around",1992,4,"4vw5XzL_Lrj"],
+["Run-D.M.C. feat. Aerosmith","Walk This Way",1986,4,"w0qAXNFcSUx"],
+["Run-D.M.C. vs. Jason Nevins","It's Like That",1997,4,"YD6-KfQWGLT"],
+["Sugarhill Gang","Rapper's Delight",1979,4,"0krHw99KCcm"],
+["Vanilla Ice","Ice Ice Baby",1990,4,"EpeZ-uo8gor"],
+["MC Hammer","U Can't Touch This",1990,4,"YyFbV8IYNN_"],
+["Beastie Boys","Fight For Your Right",1986,4,"kl4Tq8NhSBe"],
+["Fugees","Killing Me Softly",1996,4,"wYu-oIztOKo"],
+["Kanye West feat. Jamie Foxx","Gold Digger",2005,4,"YzVTONcNwv6"],
+["Kanye West","Stronger",2007,4,"g0IZUnZ6OsP"],
+["OutKast","Hey Ya!",2003,4,"wIvhAjGvgWP"],
+["Missy Elliott","Get Ur Freak On",2001,4,"QSbzQGiKoPF"],
+["Nelly","Hot In Herre",2002,4,"s5_OeHMLv8y"],
+["Nelly feat. Kelly Rowland","Dilemma",2002,4,"cDPDJfDHYW8"],
+["Usher","Yeah!",2004,4,"8pK58xySBxG"],
+["Beyoncé feat. Jay-Z","Crazy In Love",2003,4,"YMkqULNtwiV"],
+["Beyoncé","Single Ladies",2008,4,"YvFRoMFE1m4"],
+["Beyoncé","Halo",2008,4,"ginyCWHUVnb"],
+["Destiny's Child","Say My Name",1999,4,"cZwccM6dgQs"],
+["Destiny's Child","Survivor",2001,4,"0J-LoQb8cmW"],
+["TLC","No Scrubs",1999,4,"MdUd6uqeLrF"],
+["TLC","Waterfalls",1994,4,"sYNVwhpTi_A"],
+["Rihanna","Umbrella",2007,4,"ELwF2JEOVrc"],
+["Rihanna","Diamonds",2012,4,"sBpjMjp2AWl"],
+["Rihanna feat. Calvin Harris","We Found Love",2011,4,"gzFTEEY00gt"],
+["Alicia Keys","No One",2007,4,"Eeqho-SUwyr"],
+["Alicia Keys","Fallin'",2001,4,"cESS0wvldrU"],
+["Macklemore & Ryan Lewis","Thrift Shop",2012,4,"ECmBwkDqNYF"],
+["Macklemore & Ryan Lewis","Can't Hold Us",2011,4,"0Xqr7Vs5L69"],
+["Drake","One Dance",2016,4,"8U89ezcO0ik"],
+["Kendrick Lamar","HUMBLE.",2017,4,"IyE4-JZRTvt"],
+["Lil Nas X","Old Town Road",2018,4,"83AQwqMuSol"],
+["Doja Cat","Say So",2019,4,"AF1FK_H8kop"],
+["Wiz Khalifa feat. Charlie Puth","See You Again",2015,4,"kSjd5KFAKgR"],
+["The Black Eyed Peas","I Gotta Feeling",2009,4,"ADz1hsv4DSu"],
+["The Black Eyed Peas","Where Is The Love",2003,4,"cdAkQkeeYpW"],
+["Flo Rida","Low",2007,4,"0UPxT9Taw2U"],
+["Will Smith","Miami",1997,4,"4_HsGQ6SBwI"],
+["Shaggy","It Wasn't Me",2000,4,"EAGDP1XgMTs"],
+["Sean Paul","Get Busy",2002,4,"Mask41o3QPo"],
+["Die Fantastischen Vier","Die da",1992,5,"kWTz05pN27I"],
+["Fettes Brot","Jein",1996,5,"gX-5TWr7yPr"],
+["Fettes Brot","Emanuela",2005,5,"stTup8cxgir"],
+["Peter Fox","Haus am See",2008,5,"QDug5BgKX-j"],
+["Peter Fox","Alles neu",2008,5,"4LPcEfCLtdq"],
+["Peter Fox","Zukunft Pink",2022,5,"wjT2s7OdmFc"],
+["Marteria, Yasha & Miss Platnum","Lila Wolken",2012,5,"ktdta_gYYrC"],
+["Sabrina Setlur","Du liebst mich nicht",1997,5,"YndspGDbsKh"],
+["Apache 207","Roller",2019,5,"oQKNihAD3oF"],
+["Culcha Candela","Hamma!",2007,5,"8RD3b8bfZhl"],
+["Snap!","Rhythm Is A Dancer",1992,6,"MJ1LVeWaIYJ"],
+["Snap!","The Power",1990,6,"I1xp7_OD6mn"],
+["Culture Beat","Mr. Vain",1993,6,"Qk5rwioUq3V"],
+["Haddaway","What Is Love",1993,6,"I5aT6_NrNFO"],
+["Corona","The Rhythm Of The Night",1993,6,"wpSJIc85TnO"],
+["2 Unlimited","No Limit",1993,6,"E0XtC8wCTMH"],
+["Dr. Alban","It's My Life",1992,6,"0fvJDHsZJBa"],
+["Eiffel 65","Blue",1998,6,"0frxzj43brf"],
+["Vengaboys","Boom, Boom, Boom, Boom",1998,6,"Qcm-I4Qiyll"],
+["Vengaboys","We Like To Party",1998,6,"wMtGmX0ibZ6"],
+["Scooter","How Much Is The Fish",1998,6,"AqtHRGi3Bbc"],
+["Scooter","Maria",2003,6,"Mv4QZQ3pe2i"],
+["Robert Miles","Children",1995,6,"Q2bsH6ac5CC"],
+["Faithless","Insomnia",1995,6,"4uW6d4mEJ8P"],
+["Daft Punk","Around The World",1997,6,"AvD2i_DSH0K"],
+["Daft Punk","One More Time",2000,6,"cKhaH8RpV2A"],
+["Daft Punk feat. Pharrell Williams","Get Lucky",2013,6,"I3a1vdR6VN5"],
+["Daft Punk","Harder, Better, Faster, Stronger",2001,6,"QpPbC_4RjAg"],
+["Modjo","Lady",2000,6,"cSHEGLM1BRv"],
+["Sonique","It Feels So Good",1998,6,"gSk56HxYcb0"],
+["Darude","Sandstorm",1999,6,"UfslOQ0216y"],
+["Alice Deejay","Better Off Alone",1998,6,"M3cWtUQ9sgL"],
+["Fatboy Slim","Praise You",1998,6,"MSBoBV4iAur"],
+["Fatboy Slim","Right Here Right Now",1998,6,"gB51MBj6i0l"],
+["Moby","Porcelain",1999,6,"ARr0bFlL3wM"],
+["Technotronic","Pump Up The Jam",1989,6,"Ij4O-dWjcE9"],
+["Black Box","Ride On Time",1989,6,"g3do_lXuq0M"],
+["C+C Music Factory","Gonna Make You Sweat",1990,6,"I-AhaUpNSQd"],
+["Robin S","Show Me Love",1992,6,"sBd4EZxQDWL"],
+["La Bouche","Be My Lover",1995,6,"0mSpiW78PiV"],
+["La Bouche","Sweet Dreams",1994,6,"EUph9OVcM9b"],
+["Mr. President","Coco Jamboo",1996,6,"QiKNJpQ-lJ_"],
+["Benny Benassi","Satisfaction",2002,6,"gbhYZMXGXMP"],
+["Eric Prydz","Call On Me",2004,6,"skq29gqCf_L"],
+["David Guetta feat. Kelly Rowland","When Love Takes Over",2009,6,"cbcOh4zbduz"],
+["David Guetta feat. Sia","Titanium",2011,6,"gKTYkuAufRJ"],
+["Swedish House Mafia","Don't You Worry Child",2012,6,"0-c6hkms6y1"],
+["Avicii","Wake Me Up",2013,6,"IoB_l1MbrcI"],
+["Avicii","Levels",2011,6,"wEkviNi3CNN"],
+["Calvin Harris","Summer",2014,6,"MGCALfLbXbe"],
+["Martin Garrix","Animals",2013,6,"o_ReHAxTYPI"],
+["Lilly Wood & The Prick and Robin Schulz","Prayer In C",2014,6,"gUi5Z9eroif"],
+["Robin Schulz","Sugar",2015,6,"YCXyJ_A5WPj"],
+["Felix Jaehn","Ain't Nobody",2015,6,"g0R4syCR1j5"],
+["Major Lazer & DJ Snake feat. MØ","Lean On",2015,6,"IRUk5_9WeqY"],
+["Clean Bandit feat. Jess Glynne","Rather Be",2014,6,"UtzxrtA1M-m"],
+["Marshmello & Bastille","Happier",2018,6,"0jiyLp3cB7m"],
+["Alan Walker","Faded",2015,6,"AEW5zLHtI06"],
+["Topic & A7S","Breaking Me",2019,6,"oGG7NTaEoIj"],
+["Purple Disco Machine","Hypnotized",2020,6,"kZ9MtrEQYbU"],
+["LMFAO","Party Rock Anthem",2011,6,"kO-hxHA5hIz"],
+["Cascada","Everytime We Touch",2005,6,"4atbXwz2ZjL"],
+["DJ Ötzi","Hey Baby",2000,6,"8qGho9wNhmC"],
+["Kraftwerk","Autobahn",1974,6,"IVoAxBUDaOM"],
+["Bomfunk MC's","Freestyler",1999,6,"MadIvxyFNmy"],
+["Safri Duo","Played-A-Live",2000,6,"8nnYMCDRskI"],
+["Rednex","Cotton Eye Joe",1994,6,"MB7ZDiaZYOm"],
+["Helene Fischer","Atemlos durch die Nacht",2013,7,"kHreS-TCEah"],
+["Helene Fischer","Herzbeben",2017,7,"YeR8uMJJSy8"],
+["Andrea Berg","Du hast mich tausendmal belogen",2001,7,"ow-16iyQz8t"],
+["Wolfgang Petry","Wahnsinn",1983,7,"IJB-WigfgxE"],
+["Wolfgang Petry","Verlieben, verloren, vergessen, verzeihn",1992,7,"gSfuSbOm9HV"],
+["Udo Jürgens","Griechischer Wein",1974,7,"c_KjB4bevKe"],
+["Udo Jürgens","Ich war noch niemals in New York",1982,7,"cYaYReLbkv8"],
+["Jürgen Drews","Ein Bett im Kornfeld",1976,7,"YRTV0270XqX"],
+["Mickie Krause","Zehn nackte Friseusen",1999,7,"4DnxT3HhdIZ"],
+["Peter Wackel","Scheiß drauf",2013,7,"wTJSJ-PfZeM"],
+["Matthias Reim","Verdammt, ich lieb' dich",1990,7,"8N5T9aM_VKf"],
+["Marianne Rosenberg","Er gehört zu mir",1975,7,"weCSIgs_LOR"],
+["Roland Kaiser","Joana",1984,7,"Q4YR9_fZrDS"],
+["Roland Kaiser","Dich zu lieben",1981,7,"YZQ5nBtXdyf"],
+["Howard Carpendale","Hello Again",1984,7,"YCBrEZIzE-2"],
+["Tony Marshall","Schöne Maid",1971,7,"0wtv_70uBjI"],
+["Costa Cordalis","Anita",1976,7,"sLTN8wbQYvX"],
+["Drafi Deutscher","Marmor, Stein und Eisen bricht",1965,7,"ocpm4dOtmTB"],
+["Jürgen Marcus","Eine neue Liebe ist wie ein neues Leben",1972,7,"MthzOWNSMGT"],
+["Vicky Leandros","Theo, wir fahr'n nach Lodz",1974,7,"causCWay1wT"],
+["Vicky Leandros","Ich liebe das Leben",1975,7,"cTCPR8WsF_7"],
+["Dschinghis Khan","Moskau",1979,7,"0zqZ2ULFuyl"],
+["Dschinghis Khan","Dschinghis Khan",1979,7,"ooGgm5C3rcj"],
+["Nicole","Ein bißchen Frieden",1982,7,"YZmPiWTT18x"],
+["Karat","Über sieben Brücken musst du gehn",1978,7,"ga8GoPYMM82"],
+["Wencke Myhre","Er hat ein knallrotes Gummiboot",1970,7,"QcqOAJBCyl2"],
+["Rex Gildo","Fiesta Mexicana",1972,7,"88cX03qca9H"],
+["Christian Anders","Es fährt ein Zug nach Nirgendwo",1972,7,"0-NVQicgIah"],
+["Peter Maffay","Du",1970,7,"4uUITLsiaAb"],
+["Peter Maffay","Und es war Sommer",1976,7,"0jsQS1_ELD-"],
+["Andreas Gabalier","Hulapalu",2015,7,"Yry76CctZHl"],
+["Roland Kaiser & Maite Kelly","Warum hast du nicht nein gesagt",2014,7,"Q6JxwTmaHNB"],
+["Vanessa Mai","Ich sterb für dich",2016,7,"ggnMdE2BHzi"],
+["Beatrice Egli","Mein Herz",2013,7,"w13FfSMBBvr"],
+["Stereoact feat. Kerstin Ott","Die immer lacht",2015,7,"UApUS9On6FS"],
+["Höhner","Viva Colonia",2003,7,"I2CIk1Go9DD"],
+["DJ Ötzi","Ein Stern",2007,7,"c9Cx7fa9aU2"],
+["Klaus Lage","1000 und 1 Nacht",1984,7,"U4nh03eqS-s"],
+["Michael Wendler","Sie liebt den DJ",2004,7,"ceLKtBD-vTw"],
+["Truck Stop","Der wilde wilde Westen",1980,7,"cUu10gySD08"],
+["Gottlieb Wendehals","Polonäse Blankenese",1981,7,"MklvELTP7t1"],
+["Loona","Vamos A La Playa",2010,7,"sXViuxt77-X"],
+["Voxxclub","Rock mi",2013,7,"Yd8E59EwzRl"],
+["Mike Krüger","Der Nippel",1980,7,"E_r-g-zKGPo"],
+["Nino de Angelo","Jenseits von Eden",1983,7,"IVABXTYRFw7"],
+["Münchener Freiheit","Ohne dich",1985,7,"AtoUUQusUf0"],
+["Die Flippers","Die rote Sonne von Barbados",1986,7,"kuVeRE9gUm9"],
+["Nena","99 Luftballons",1983,8,"Ye8lB0a5upF"],
+["Nena","Irgendwie, irgendwo, irgendwann",1984,8,"c9I9cckLHMo"],
+["Falco","Rock Me Amadeus",1985,8,"oC97V4kBxKO"],
+["Falco","Der Kommissar",1981,8,"MzhxTiigb-8"],
+["Falco","Out Of The Dark",1998,8,"AGWZO1V1doT"],
+["Trio","Da Da Da",1982,8,"MfGDmidZk_4"],
+["Peter Schilling","Major Tom",1982,8,"M8bSt0KU_rv"],
+["Hubert Kah","Sternenhimmel",1982,8,"8o9WV9Vt5oc"],
+["Markus","Ich will Spaß",1982,8,"woE0p7Bl7WU"],
+["Spider Murphy Gang","Skandal im Sperrbezirk",1981,8,"8JBw_KlwA-u"],
+["Joachim Witt","Goldener Reiter",1980,8,"gNjY91LpoE8"],
+["Extrabreit","Hurra, hurra, die Schule brennt",1980,8,"YS7eviERJlH"],
+["Herbert Grönemeyer","Männer",1984,8,"sL1rEkMNJEU"],
+["Herbert Grönemeyer","Mensch",2002,8,"sUaYP3A5GS1"],
+["Herbert Grönemeyer","Flugzeuge im Bauch",1984,8,"Qb_25_BrG-D"],
+["Udo Lindenberg","Sonderzug nach Pankow",1983,8,"AM2ywsQnsvt"],
+["Rio Reiser","König von Deutschland",1986,8,"QSqUMahHGzB"],
+["Die Ärzte","Schrei nach Liebe",1993,8,"cBkw8iEC9X6"],
+["Die Ärzte","Junge",2007,8,"MLEhpGo1-Ki"],
+["Die Ärzte","Westerland",1988,8,"Mg6K3nSrN-G"],
+["Die Toten Hosen","Tage wie diese",2012,8,"EIxA3pph90j"],
+["Die Toten Hosen","Zehn kleine Jägermeister",1996,8,"oqhv2Tu-KNh"],
+["Die Prinzen","Alles nur geklaut",1993,8,"wDvbZc54RMy"],
+["Echt","Du trägst keine Liebe in dir",1999,8,"IMgPxXapUf7"],
+["Sportfreunde Stiller","Ein Kompliment",2002,8,"wqjZFzGXu4C"],
+["Sportfreunde Stiller","'54, '74, '90, 2006",2006,8,"gYfCpVyK9jr"],
+["Juli","Perfekte Welle",2004,8,"8b-Z7Iku8da"],
+["Silbermond","Symphonie",2004,8,"MYdhVgTHNb8"],
+["Silbermond","Das Beste",2006,8,"AfqMDHQAYyL"],
+["Tokio Hotel","Durch den Monsun",2005,8,"AdoOs-5yS_S"],
+["Ich + Ich","Vom selben Stern",2007,8,"4sCv9bZHoDc"],
+["Ich + Ich","Stark",2007,8,"QvW3ieU0ZSX"],
+["Rosenstolz","Gib mir Sonne",2008,8,"kixGAttJElx"],
+["Unheilig","Geboren um zu leben",2010,8,"krMikPvoOY1"],
+["Andreas Bourani","Auf uns",2014,8,"En_f5njYE9k"],
+["Tim Bendzko","Nur noch kurz die Welt retten",2011,8,"Q054p2bKAB4"],
+["Mark Forster","Au Revoir",2014,8,"gZHL-KdgoTV"],
+["Max Giesinger","80 Millionen",2016,8,"MNjxx4L80Cu"],
+["Namika","Lieblingsmensch",2015,8,"M3qVCihoyr3"],
+["Namika","Je ne parle pas français",2018,8,"ccaaW_xb301"],
+["Kraftklub","Songs für Liam",2012,8,"0oXqlbj9V9w"],
+["Nina Chuba","Wildberry Lillet",2022,8,"oCYz5FIDx59"],
+["Johannes Oerding","An guten Tagen",2019,8,"ogrejxVeHbC"],
+["Tic Tac Toe","Warum?",1997,8,"o5Zy47VWl2S"],
+["Nina Hagen","Du hast den Farbfilm vergessen",1974,8,"gLXXvOEIzZm"],
+["Peter Gabriel","Sledgehammer",1986,8,"MfD02vquJAE"],
+["No Angels","Daylight In Your Eyes",2001,8,"Edkw7i2D57L"],
+["Yvonne Catterfeld","Für dich",2003,8,"QefNznUc4fb"],
+["AC/DC","Back In Black",1980,0,"AV4NJDJngAp"],
+["The Beatles","Hey Jude",1968,0,"ALLoQqCjM_A"],
+["Creedence Clearwater Revival","Bad Moon Rising",1969,0,"wDR5ZFUiQUz"],
+["Red Hot Chili Peppers","Californication",1999,0,"kwymNNcKUlY"],
+["Coldplay","Yellow",2000,0,"YsMK4FexNKy"],
+["Franz Ferdinand","Take Me Out",2004,0,"APq7r-j4kjI"],
+["Arctic Monkeys","Do I Wanna Know?",2013,0,"MPNr0MxSOpb"],
+["Imagine Dragons","Radioactive",2012,0,"UboDnkqTvtk"],
+["Aerosmith","I Don't Want To Miss A Thing",1998,0,"EXEMF6g8KkJ"],
+["Iron Maiden","Run To The Hills",1982,1,"AvNOqgGRU68"],
+["Linkin Park","Numb",2003,1,"UtYCJ_UiYXk"],
+["Limp Bizkit","Break Stuff",1999,1,"YK9gKpjYUpZ"],
+["System Of A Down","Toxicity",2001,1,"ILYvMOBawyi"],
+["Rammstein","Du hast",1997,1,"oiJq5dO8q3W"],
+["Rammstein","Sonne",2001,1,"caRRPAUcZtS"],
+["Rammstein","Deutschland",2019,1,"cDCX-c1MQeN"],
+["Pantera","Walk",1992,1,"kFuAw5gqFkA"],
+["Helloween","I Want Out",1988,1,"kHvHjHS8VjF"],
+["ABBA","Dancing Queen",1976,2,"s8V1wyuGrFx"],
+["Michael Jackson","Thriller",1982,2,"AaMTJkjqnOs"],
+["Michael Jackson","Smooth Criminal",1987,2,"4svhfFV3D_h"],
+["Duran Duran","The Wild Boys",1984,2,"omwBNisw34M"],
+["Modern Talking","You're My Heart, You're My Soul",1984,2,"sY1KoF4lHk4"],
+["Roxette","Listen To Your Heart",1988,2,"0XLHW5b_CCy"],
+["Shania Twain","Man! I Feel Like A Woman!",1997,2,"gFebSGU4LJZ"],
+["Ed Sheeran","Perfect",2017,2,"g4qoVfB-vV2"],
+["Ed Sheeran","Thinking Out Loud",2014,2,"AK06I5OE-pl"],
+["Chappell Roan","Good Luck, Babe!",2024,2,"MgGkSmOqKR1"],
+["Lady Gaga & Bruno Mars","Die With A Smile",2024,2,"c-LwKsb7aPk"],
+["O-Zone","Dragostea Din Tei",2003,2,"8kJ1LCHponY"],
+["Eminem","Lose Yourself",2002,4,"s2Xh_-pyhY_"],
+["Eminem feat. Rihanna","Love The Way You Lie",2010,4,"U_7o8fwHleu"],
+["Dr. Dre feat. Snoop Dogg","Still D.R.E.",1999,4,"kpZJF0n6LC_"],
+["Dr. Dre feat. Snoop Dogg","The Next Episode",1999,4,"4t8Th93cXZQ"],
+["The Notorious B.I.G.","Juicy",1994,4,"wufVg_moZJ_"],
+["Wu-Tang Clan","C.R.E.A.M.",1993,4,"491ErmxAwBP"],
+["Grandmaster Flash & The Furious Five","The Message",1982,4,"4kKwMpSrboP"],
+["Public Enemy","Fight The Power",1989,4,"gjv2aFH3omm"],
+["Salt-N-Pepa","Push It",1987,4,"Uo59RBcdaCv"],
+["Beastie Boys","Sabotage",1994,4,"EU1uidZRr5z"],
+["Fugees","Ready Or Not",1996,4,"8vvlEmKyXIa"],
+["Lauryn Hill","Doo Wop (That Thing)",1998,4,"ASZRPFqKQ6T"],
+["Jay-Z feat. Alicia Keys","Empire State Of Mind",2009,4,"EcxuH4106kv"],
+["OutKast","Ms. Jackson",2000,4,"wXnV6KiAxYM"],
+["Missy Elliott","Work It",2002,4,"8qW6e7uvIjc"],
+["Drake","Hotline Bling",2015,4,"cM4-c-aDpxu"],
+["Drake","God's Plan",2018,4,"MFcZ0ZcfVpx"],
+["Kendrick Lamar","Not Like Us",2024,4,"E4m_zebv85H"],
+["Travis Scott","SICKO MODE",2018,4,"kdM3h7fRNO6"],
+["Childish Gambino","This Is America",2018,4,"YMc4SnWjOYV"],
+["Cardi B","Bodak Yellow",2017,4,"8mON-VccGEP"],
+["Nicki Minaj","Super Bass",2011,4,"Us35zEHpiJ4"],
+["Warren G feat. Nate Dogg","Regulate",1994,4,"YIKXdJyPlp1"],
+["DMX","X Gon' Give It To Ya",2002,4,"ICmT09K6xGf"],
+["R. City feat. Adam Levine","Locked Away",2015,4,"o4GS8g5mUG6"],
+["The Prodigy","Firestarter",1996,6,"wPuOkW5nimw"],
+["The Prodigy","Breathe",1996,6,"QlJhoAhDHmr"],
+["Stardust","Music Sounds Better With You",1998,6,"0m8bCiEAlQF"],
+["Gigi D'Agostino","L'Amour Toujours",1999,6,"4K20hDWo51w"],
+["Gigi D'Agostino","Bla Bla Bla",1999,6,"YjV9WE2hprH"],
+["Avicii","Hey Brother",2013,6,"YQTRbKm6pC6"],
+["Calvin Harris feat. Rihanna","This Is What You Came For",2016,6,"E9OW5T4QkOk"],
+["Zedd feat. Foxes","Clarity",2012,6,"cslJcCtsxxI"],
+["Kygo","Firestone",2014,6,"UGwU2ri-cS9"],
+["Robyn","Dancing On My Own",2010,6,"Qa8pX70oNcC"],
+["Kraftwerk","Das Model",1978,6,"YWD6ePEYIQO"],
+["Peter Fox","Schwarz zu blau",2008,5,"YBaX1Dzwhpy"],
+["Seeed","Dickes B",2001,5,"4b7oOfN-KYG"],
+["Sido feat. Andreas Bourani","Astronaut",2015,5,"ktCWmjALFPW"],
+["Sido","Bilder im Kopf",2012,5,"4VL7RFJIevR"],
+["Sido","Mein Block",2004,5,"AyeVLhOtKU0"],
+["Deichkind","Leider geil",2012,5,"IGI_vRylJPZ"],
+["Deichkind","Remmidemmi (Yippie Yippie Yeah)",2006,5,"MlEFK6wyTXM"],
+["Die Fantastischen Vier","Sie ist weg",1995,5,"wtZTn9T2Pv3"],
+["Die Fantastischen Vier feat. Clueso","Zusammen",2018,5,"g-uGtmg5_BI"],
+["Udo Lindenberg & Apache 207","Komet",2023,5,"IFgJTTnDYn0"],
+["Shirin David","Bauch Beine Po",2024,5,"8BeE9Ad9R5U"],
+["Haftbefehl","Chabos wissen wer der Babo ist",2012,5,"ogVe14D0CLw"],
+["Casper","So perfekt",2011,5,"gAehw-2i7K5"],
+["Cro","Traum",2014,5,"QYed2vBMQW8"],
+["Cro","Easy",2011,5,"YDbXDLLoOw4"],
+["Marteria","Kids (2 Finger an den Kopf)",2013,5,"cMHl9X_gMkf"],
+["Bonez MC & RAF Camora","Palmen aus Plastik",2016,5,"s6RTy0sdcBF"],
+["DJ Robin & Schürze","Layla",2022,7,"ImUJoQ0ural"],
+["Tim Toupet","Fliegerlied (So ein schöner Tag)",2008,7,"cVmjUfpL7Em"],
+["Fettes Brot","Schwule Mädchen",2001,5,"MkNOjI0-m6q"]];
+const GENRES=['Rock','Metal','Pop','Disco & Soul','Hip-Hop & R&B','Deutschrap','Dance & Techno','Schlager & Party','Deutschpop & NDW'];
+const COLORS=['#c2321f','#3a3f47','#b3246b','#9a4a00','#5a35a8','#1f5fae','#00707a','#a11d3c','#2d6b2f'];
+const MODES={
+  original:{n:'Original',c:2,d:'Song an die richtige Stelle legen. Wer Titel und Interpret nennt, bekommt einen Chip.'},
+  pro:{n:'Pro',c:5,d:'Die Karte zählt nur, wenn ihr auch Titel und Interpret nennt. Keine neuen Chips.'},
+  expert:{n:'Experte',c:3,d:'Zusätzlich muss das genaue Jahr stimmen. Keine neuen Chips.'},
+  koop:{n:'Zusammen',c:5,d:'Alle spielen an einem Zeitstrahl. Jeder Fehler kostet einen Chip.'}};
+const MAXCHIPS=5;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pj.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('pj.'+k,JSON.stringify(v))}catch{}};
+const rev=s=>[...s].reverse().join('');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let own=load('own',[]);              // eigene Songs, gleiches Format
+let off=new Set(load('off',[]));     // ausgeblendete IDs
+let cfg=Object.assign({teams:['Team 1','Team 2'],mode:'original',genres:GENRES.map((_,i)=>i),from:1950,to:2030,goal:10},load('cfg',{}));
+let G=load('game',null), hist=[];
+const all=()=>SONGS.concat(own);
+const byId=id=>all().find(s=>s[4]===id)||(G&&G.keep&&G.keep[id])||['?','?',0,0,id];
+const pool=()=>all().filter(s=>!off.has(s[4])&&cfg.genres.includes(s[3])&&s[2]>=cfg.from&&s[2]<=cfg.to);
+
+/* ---------- YouTube ---------- */
+const P={api:null,ready:false,want:null,timer:0,heard:false,
+  init(){ if(this.api||this.loading)return; this.loading=true;
+    window.onYouTubeIframeAPIReady=()=>{this.api=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},
+      events:{onReady:()=>{this.ready=true;if(this.want)this.play(this.want)},onStateChange:e=>this.state(e.data),onError:e=>this.error(e.data)}})};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>say('YouTube ist nicht erreichbar. Bitte Internetverbindung prüfen.');document.head.append(s)},
+  play(id){ this.want=id;this.heard=false;$('stage').classList.remove('tap');
+    if(!this.ready){this.init();say('Musik wird geladen …');return}
+    this.api.loadVideoById(rev(id)); say('Musik wird geladen …'); this.wait() },
+  wait(){ clearTimeout(this.timer); this.timer=setTimeout(()=>{ if(!this.heard){
+      if(this.asked){$('stage').classList.add('tap');say('Tippt jetzt direkt auf die Mitte der Schallplatte.')}
+      else say('Tippt auf „Abspielen“, um den Song zu starten.')}},4500) },
+  toggle(){ if(!this.ready){this.init();return}
+    if(this.on)this.api.pauseVideo(); else{this.asked=!this.heard;this.api.playVideo();if(!this.heard)this.wait()} },
+  restart(){ if(this.ready){this.api.seekTo(0,true);this.api.playVideo()} },
+  stop(){ clearTimeout(this.timer);this.want=null;if(this.ready)this.api.stopVideo();this.on=false;$('disc').classList.remove('spin') },
+  state(s){ this.on=s===1||s===3; if(s===1){this.heard=true;this.asked=false;clearTimeout(this.timer);$('stage').classList.remove('tap');say('')}
+    $('disc').classList.toggle('spin',s===1); const b=$('pp'); if(b)b.textContent=this.on?'Pause':'Abspielen'; },
+  error(c){ clearTimeout(this.timer);
+    if(c===153){say('YouTube blockiert den Player hier. Die Seite muss über eine Webadresse (https) geöffnet werden, nicht als Datei.');return}
+    if(remoteId){say('Dieser Song ist bei YouTube nicht mehr verfügbar. Bitte auf dem Spielgerät „Song defekt“ antippen.');return}
+    if(G&&G.phase==='play'&&this.want===G.card){broken(true)} }
+};
+const say=t=>{const h=$(remoteId?'rhint':'hint');if(h)h.textContent=t};
+
+/* ---------- Spielablauf ---------- */
+const commit=()=>{save('game',G);draw()};
+const snap=()=>{hist.push(JSON.stringify(G));if(hist.length>30)hist.shift()};
+const cur=()=>G.teams[G.turn];
+const yearOf=id=>byId(id)[2];
+const fits=(cards,slot,y)=>(slot===0||yearOf(cards[slot-1])<=y)&&(slot===cards.length||y<=yearOf(cards[slot]));
+function insert(t,id){let i=0;while(i<t.cards.length&&yearOf(t.cards[i])<=yearOf(id))i++;t.cards.splice(i,0,id);return i}
+function drawCard(){ if(!G.deck.length){G.deck=shuffle(G.discard.splice(0));}
+  return G.deck.pop()||null }
+function start(){
+  const p=shuffle(pool().map(s=>s[4])), coop=cfg.mode==='koop';
+  const names=coop?['Wir alle']:cfg.teams.map((t,i)=>t.trim()||'Team '+(i+1));
+  G={mode:cfg.mode,goal:cfg.goal,deck:p,discard:[],turn:0,phase:'ready',card:null,slot:null,steal:null,
+     teams:names.map(n=>({n,chips:MODES[cfg.mode].c,cards:[]})),keep:{}};
+  for(const id of p){const s=own.find(o=>o[4]===id);if(s)G.keep[id]=s}
+  G.teams.forEach(t=>t.cards.push(drawCard())); hist=[]; P.init(); show('game'); commit() }
+function next(){ snap(); G.card=drawCard(); if(!G.card){say('Keine Karten mehr im Stapel.');return}
+  Object.assign(G,{phase:'play',slot:null,steal:null,stealing:null}); G.res=null; commit(); if(!twoPhones())P.play(G.card) }
+function broken(auto){ off.add(G.card);save('off',[...off]); G.card=drawCard();
+  if(!G.card){G.phase='ready';commit();say('Keine Karten mehr im Stapel.');return}
+  Object.assign(G,{slot:null,steal:null,stealing:null}); commit();
+  if(!twoPhones())P.play(G.card); if(auto)say('Ein Song war nicht verfügbar. Neue Karte gezogen.') }
+function skip(){ if(cur().chips<1)return; snap(); cur().chips--; G.discard.push(G.card); G.card=drawCard(); Object.assign(G,{slot:null,steal:null,stealing:null}); commit(); if(G.card&&!twoPhones())P.play(G.card) }
+function buy(){ if(cur().chips<3)return; snap(); const id=drawCard(); if(!id)return; cur().chips-=3; const i=insert(cur(),id);
+  G.card=id; G.phase='done'; G.res={ok:true,to:G.turn,at:i,bought:true}; ended(); commit() }
+function tapSlot(i){ if(G.stealing!=null){ if(i===G.slot)return; snap(); G.steal={t:G.stealing,slot:i}; G.stealing=null } else if(!G.steal) G.slot=i; commit() }
+function reveal(){ if(G.slot==null)return; snap(); const t=cur(),y=yearOf(G.card),pos=fits(t.cards,G.slot,y);
+  G.phase='done'; G.res={pos,at:null};
+  if(G.steal)G.teams[G.steal.t].chips--;
+  if(pos&&(G.mode==='pro'||G.mode==='expert')){G.res.ask=true;commit();return}
+  settle(pos) }
+function settle(ok){ const r=G.res,t=cur(); r.ask=false; r.ok=ok;
+  if(ok){r.to=G.turn;r.at=insert(t,G.card)}
+  else if(G.steal&&!r.pos&&fits(t.cards,G.steal.slot,yearOf(G.card))){ const s=G.teams[G.steal.t]; r.to=G.steal.t; r.at=insert(s,G.card); if(G.mode==='pro'||G.mode==='expert')s.chips++ }
+  else{G.discard.push(G.card); if(G.mode==='koop')t.chips--}
+  ended(); commit() }
+function ended(){ const w=G.teams.findIndex(t=>t.cards.length>=G.goal); if(w>=0)G.over={w}; else if(G.mode==='koop'&&G.teams[0].chips<=0)G.over={w:-1} }
+function bonus(){ if(G.res.bonus)return; snap(); G.res.bonus=true; cur().chips=Math.min(MAXCHIPS,cur().chips+1); commit() }
+function pass(){ snap(); P.stop(); G.turn=(G.turn+1)%G.teams.length; Object.assign(G,{phase:'ready',card:null,slot:null,steal:null,res:null}); commit(); scrollTo({top:0}) }
+function undo(){ if(!hist.length)return; const was=G.card; G=JSON.parse(hist.pop()); if(G.card!==was)P.stop(); commit() }
+
+/* ---------- QR ---------- */
+const twoPhones=()=>cfg.two===true;
+const enc=id=>btoa('pj'+id).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+const dec=h=>{try{const s=atob(h.replace(/-/g,'+').replace(/_/g,'/'));return /^pj[\w-]{11}$/.test(s)?s.slice(2):null}catch{return null}};
+const qrSvg=id=>{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#p='+enc(id));q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true})};
+let showQr=false;
+
+/* ---------- Anzeige ---------- */
+const tile=(id,cls='')=>{const s=byId(id);return `<div class="tile ${cls}" style="background:${COLORS[s[3]]||COLORS[0]}"><strong>${s[2]}</strong><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`};
+const chipsTxt=n=>n===1?'1 Chip':n+' Chips';
+function show(v){ for(const s of['setup','game','remote'])$(s).hidden=s!==v }
+function draw(){
+  if(!G)return drawSetup();
+  show('game'); const t=cur(),ph=G.phase,r=G.res,coop=G.mode==='koop';
+  $('teams').innerHTML=G.teams.map((x,i)=>`<div class="team ${i===G.turn?'on':''}"><b>${esc(x.n)}</b>${x.cards.length}/${G.goal} Karten, ${chipsTxt(x.chips)}</div>`).join('');
+  $('who').textContent=coop?'Ihr seid dran':t.n+' ist dran';
+  const qr=ph==='play'&&(twoPhones()||showQr); $('qr').hidden=!qr; if(qr)$('qr').innerHTML=qrSvg(G.card);
+  const f=$('front'); f.hidden=ph!=='done';
+  if(ph==='done'){const s=byId(G.card);f.style.background=COLORS[s[3]]||COLORS[0];f.innerHTML=`<b>${esc(s[1])}</b><span class="y">${s[2]}</span><i>${esc(s[0])}</i>`}
+  if(ph==='ready')say('');
+  $('ctl').innerHTML=ph==='ready'?'':twoPhones()?(ph==='play'?`<button data-do="skip" ${t.chips<1?'disabled':''}>Neuer Song (1 Chip)</button><button class="link" data-do="broken">Song defekt</button>`:''):
+    `<button id="pp" data-do="pp">${P.on?'Pause':'Abspielen'}</button><button data-do="re">Von vorn</button>`+(ph==='play'?`<button data-do="qr">${showQr?'QR ausblenden':'QR-Code'}</button><button data-do="skip" ${t.chips<1?'disabled':''}>Neuer Song (1 Chip)</button><button class="link" data-do="broken">Song defekt</button>`:'');
+  if(ph==='play'&&twoPhones())say('Scannt den Code mit der Kamera des zweiten Handys.');
+  /* Zeitstrahl */
+  const owner=ph==='done'&&r.to!=null?G.teams[r.to]:t; let h='';
+  if(ph==='play'){ for(let i=0;i<=t.cards.length;i++){
+      const mine=G.slot===i, st=G.steal&&G.steal.slot===i;
+      h+=`<button class="slot ${mine?'on':st?'steal':''}" data-slot="${i}" aria-label="Platz ${i+1}">${mine?'Hier':st?esc(G.teams[G.steal.t].n.slice(0,9)):'+'}</button>`;
+      if(i<t.cards.length)h+=tile(t.cards[i]) } }
+  else h=owner.cards.map((id,i)=>tile(id,ph==='done'&&r.at===i?'new':'')).join('');
+  const L=$('line'),x=L.scrollLeft; L.innerHTML=h; L.scrollLeft=x;
+  if(ph==='done'&&r.at!=null){const n=L.querySelector('.new');if(n)L.scrollLeft=n.offsetLeft-L.clientWidth/2+52}
+  /* Aktionen */
+  let a='';
+  if(G.over&&ph==='done'&&!r.ask){ const w=G.over.w;
+    a=`<div class="res"><h2>${w<0?'Keine Chips mehr':coop?'Geschafft!':esc(G.teams[w].n)+' gewinnt!'}</h2><p>${w<0?`Ihr habt ${G.teams[0].cards.length} von ${G.goal} Karten gesammelt.`:`${G.goal} Karten liegen richtig im Zeitstrahl.`}</p></div><button class="go" data-do="again">Neue Runde</button><button data-do="toSetup">Einstellungen ändern</button>` }
+  else if(ph==='ready') a=`<button class="go" data-do="next">Karte ziehen</button>${coop?'':`<button data-do="buy" ${t.chips<3?'disabled':''}>3 Chips gegen eine Karte tauschen</button>`}<p class="note">Noch ${G.deck.length} Karten im Stapel.</p>`;
+  else if(ph==='play'){
+    if(G.stealing!=null) a=`<div class="res"><b>${esc(G.teams[G.stealing].n)}:</b> Tippt im Zeitstrahl auf den Platz, der eurer Meinung nach stimmt.</div><button data-do="noSteal">Doch kein Einspruch</button>`;
+    else if(G.slot==null) a='<p style="text-align:center">Wo gehört der Song hin? Tippt auf ein Plus im Zeitstrahl.</p>';
+    else{ a='<button class="go" data-do="reveal">Karte aufdecken</button>';
+      if(!coop&&!G.steal){const o=G.teams.map((x,i)=>i!==G.turn&&x.chips>0?`<button data-steal="${i}">${esc(x.n)}</button>`:'').join('');
+        if(o)a+=`<div><p><b>Einspruch?</b> Wer glaubt, dass die Karte falsch liegt, setzt einen Chip auf einen anderen Platz.</p><div class="row">${o}</div></div>`}
+      else if(G.steal)a+=`<p class="note">${esc(G.teams[G.steal.t].n)} hat Einspruch eingelegt.</p><button data-do="unSteal">Einspruch zurücknehmen</button>` } }
+  else if(r.ask) a=`<div class="res"><h2>Der Platz stimmt</h2><p>${G.mode==='expert'?'Habt ihr vor dem Aufdecken auch Titel, Interpret und das genaue Jahr richtig genannt?':'Habt ihr vor dem Aufdecken auch Titel und Interpret richtig genannt?'}</p></div><button class="go" data-do="yes">Ja, Karte behalten</button><button data-do="no">Nein, Karte ablegen</button>`;
+  else{ const won=r.to!=null;
+    const head=r.bought?'Karte eingetauscht':r.ok?'Richtig!':won?esc(G.teams[r.to].n)+' klaut die Karte':r.pos?'Leider keine Karte':'Leider falsch';
+    const txt=r.bought?'Sie liegt schon an der richtigen Stelle.':r.ok?'Die Karte bleibt im Zeitstrahl.':won?'Der Einspruch war richtig.':coop?'Das kostet einen Chip.':'Die Karte kommt auf den Ablagestapel.';
+    a=`<div class="res ${r.ok||won?'':'bad'}"><h2>${head}</h2><p>${txt}</p></div>`;
+    if(G.mode==='original'&&!r.bought)a+=r.bonus?'<p class="note">Chip gutgeschrieben.</p>':`<button data-do="bonus" ${t.chips>=MAXCHIPS?'disabled':''}>${t.chips>=MAXCHIPS?`${esc(t.n)} hat schon ${MAXCHIPS} Chips`:'Titel und Interpret genannt: 1 Chip dazu'}</button>`;
+    a+=r.bought?'<button class="go" data-do="cont">Weiter mit dem Zug</button>':`<button class="go" data-do="pass">${coop?'Nächste Karte':'Weiter zum nächsten Team'}</button>` }
+  $('act').innerHTML=a;
+}
+function drawSetup(){
+  show('setup'); const n=pool().length,min=cfg.teams.length+cfg.goal, coop=cfg.mode==='koop';
+  const decades=[1950,1960,1970,1980,1990,2000,2010,2020];
+  $('setup').innerHTML=`<h1>Wann kam der Song raus?</h1><p>Hört rein, legt die Karte in euren Zeitstrahl und sammelt als Erste ${cfg.goal} Karten.</p>
+  ${location.protocol==='file:'?'<p class="warn">Als Datei geöffnet spielt YouTube keine Musik ab. Ladet die Seite zuerst ins Internet hoch, die Anleitung liegt bei.</p>':''}
+  <div ${coop?'hidden':''}><h3>Teams</h3><div class="list">${cfg.teams.map((t,i)=>`<div class="row" style="flex-wrap:nowrap"><input id="t${i}" data-team="${i}" maxlength="24" aria-label="Name von Team ${i+1}" value="${esc(t)}">${cfg.teams.length>2?`<button data-rm="${i}" aria-label="Team ${i+1} entfernen">Entfernen</button>`:''}</div>`).join('')}</div>
+  ${cfg.teams.length<10?'<p><button data-do="addTeam">Team hinzufügen</button></p>':''}</div>
+  <h3>Spielart</h3><div class="modes">${Object.entries(MODES).map(([k,m])=>`<button data-mode="${k}" aria-pressed="${cfg.mode===k}">${m.n}<span>${m.d}</span></button>`).join('')}</div>
+  <h3>Genres</h3><div class="chips">${GENRES.map((g,i)=>`<button data-genre="${i}" aria-pressed="${cfg.genres.includes(i)}">${esc(g)}</button>`).join('')}</div>
+  <h3>Jahre und Ziel</h3><div class="row"><label class="grow">Von<select id="from">${decades.map(d=>`<option value="${d}" ${cfg.from===d?'selected':''}>${d}</option>`).join('')}</select></label>
+  <label class="grow">Bis<select id="to">${decades.map(d=>`<option value="${d+9}" ${(cfg.to===d+9||cfg.to>2029&&d===2020)?'selected':''}>${d===2020?'heute':d+9}</option>`).join('')}</select></label>
+  <label class="grow">Karten zum Sieg<select id="goal">${[5,7,10,12,15].map(d=>`<option ${cfg.goal===d?'selected':''}>${d}</option>`).join('')}</select></label></div>
+  <h3>Musik</h3><div class="modes"><button data-two="0" aria-pressed="${!cfg.two}">Auf diesem Handy<span>Der Song startet beim Ziehen der Karte.</span></button><button data-two="1" aria-pressed="${!!cfg.two}">Auf einem zweiten Handy<span>Jede Karte zeigt einen QR-Code zum Scannen, etwa mit dem Handy an der Musikbox.</span></button></div>
+  <p style="margin-top:24px"><b>${n} Songs</b> passen zu eurer Auswahl.${n<min*2?' Bitte wählt mehr Genres oder Jahre.':''}</p>
+  <div class="row"><button class="go grow" style="min-height:58px;font-size:20px" data-do="start" ${n<min*2?'disabled':''}>Spiel starten</button><button data-do="songs">Songs verwalten</button><button data-do="qrSheet">QR-Karten</button><button data-do="rules">Regeln</button></div>` }
+
+/* ---------- Dialoge ---------- */
+const dlg=$('dlg'); const open=h=>{dlg.innerHTML=h+'<p><button data-do="close" class="go">Schließen</button></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const rules=()=>open(`<h2>So wird gespielt</h2><ul>
+<li>Jedes Team startet mit einer offenen Karte und seinen Chips.</li>
+<li>Zieht eine Karte und hört den Song. Tippt dann auf den Platz im Zeitstrahl, an den er vom Erscheinungsjahr her gehört.</li>
+<li>Deckt die Karte auf. Liegt sie richtig, behaltet ihr sie. Bei gleichem Jahr zählen beide Seiten als richtig.</li>
+<li>Wer zuerst die vereinbarte Zahl an Karten hat, gewinnt.</li></ul>
+<h3>Chips</h3><ul><li><b>Neuer Song:</b> 1 Chip, wenn ihr am Zug seid.</li><li><b>Einspruch:</b> Ein anderes Team setzt 1 Chip auf einen anderen Platz. Lag die Karte falsch und stimmt dieser Platz, bekommt es die Karte.</li><li><b>Tauschen:</b> 3 Chips gegen eine Karte, ohne zu raten.</li><li><b>Verdienen:</b> Sagt Titel und Interpret laut, bevor ihr aufdeckt. Ist beides richtig, gibt es 1 Chip, höchstens ${MAXCHIPS} insgesamt. Das gilt nur in der Spielart Original.</li></ul>
+<h3>Spielarten</h3><ul>${Object.values(MODES).map(m=>`<li><b>${m.n}</b> (${m.c} Chips): ${m.d}</li>`).join('')}</ul>`);
+let q='';
+function songs(){ open(`<h2>Songs verwalten</h2><p class="note">Achtung, hier stehen Titel und Jahr. Änderungen gelten auf diesem Gerät ab der nächsten Runde.</p>
+<details ${songs.add?'open':''}><summary style="font-weight:800;padding:10px 0;cursor:pointer">Eigenen Song hinzufügen</summary><form id="addF" class="list">
+<label>YouTube-Link<input id="fU" required inputmode="url" autocomplete="off"></label><label>Interpret<input id="fA" required maxlength="80"></label><label>Titel<input id="fT" required maxlength="80"></label>
+<div class="row"><label class="grow">Erscheinungsjahr<input id="fY" required inputmode="numeric" pattern="[0-9]{4}"></label><label class="grow">Genre<select id="fG">${GENRES.map((g,i)=>`<option value="${i}">${esc(g)}</option>`).join('')}</select></label></div>
+<p id="fM" role="status" class="note"></p><button class="go">Hinzufügen</button></form></details>
+<input id="sq" type="search" placeholder="Titel, Interpret oder Jahr suchen" aria-label="Songs suchen" value="${esc(q)}"><p id="sc" class="note"></p><ul class="songs" id="sl"></ul>`); listSongs() }
+function listSongs(){ const w=q.toLowerCase().split(/\s+/).filter(Boolean), f=all().filter(s=>{const h=(s[0]+' '+s[1]+' '+s[2]).toLowerCase();return w.every(x=>h.includes(x))}).sort((a,b)=>a[0].localeCompare(b[0],'de'));
+  $('sc').textContent=f.length+(f.length===1?' Song':' Songs')+(f.length>80?', die ersten 80 werden angezeigt':'')+(off.size?`, ${off.size} ausgeschaltet`:'');
+  $('sl').innerHTML=f.slice(0,80).map(s=>`<li class="${off.has(s[4])?'off':''}"><span><b>${esc(s[1])}</b><br>${esc(s[0])}, ${s[2]}</span>${own.includes(s)?`<button data-del="${s[4]}">Löschen</button>`:''}<button data-off="${s[4]}">${off.has(s[4])?'Einschalten':'Ausschalten'}</button></li>`).join('') }
+function menu(){ open(`<h2>Menü</h2><div class="list" style="margin-top:14px">${G?`<button data-do="undo" ${hist.length?'':'disabled'}>Letzten Schritt rückgängig</button>`:''}<button data-do="rules">Regeln</button><button data-do="songs">Songs verwalten</button>${G?'<button data-do="toSetup">Spiel beenden und neu einstellen</button>':''}</div>`) }
+
+/* ---------- Eingaben ---------- */
+function qrSheet(){
+  const list=pool().slice(0,50);
+  const cards=list.map(s=>{
+    const url='https://youtu.be/'+rev(s[4]);
+    const q=qrcode(0,'M');q.addData(url);q.make();
+    return `<div class="qrcard"><b>${s[2]}</b><br><small>${esc(s[1])}</small>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<small>${esc(s[0])}</small></div>`;
+  }).join('');
+  open(`<h2 class="noprint">QR-Karten (erste ${list.length} der Auswahl)</h2>
+    <p class="note noprint">Scannbare YouTube-Links aus deiner aktuellen Genre-/Jahresauswahl.</p>
+    <p class="noprint"><button class="go" onclick="window.print()">Als PDF drucken</button></p>
+    <div class="qrgrid">${cards}</div>`);
+}
+const acts={next,skip,buy,reveal,bonus,pass,start,rules,songs,qrSheet,broken:()=>broken(false),
+  pp:()=>P.toggle(),re:()=>P.restart(),qr:()=>{showQr=!showQr;draw()},
+  yes:()=>{snap();settle(true)},no:()=>{snap();settle(false)},
+  cont:()=>{snap();P.stop();Object.assign(G,{phase:'ready',card:null,res:null});commit()},
+  noSteal:()=>{G.stealing=null;commit()},unSteal:()=>{G.steal=null;commit()},
+  again:()=>{P.stop();start()},toSetup:()=>{P.stop();G=null;save('game',null);dlg.close();drawSetup();scrollTo(0,0)},
+  addTeam:()=>{cfg.teams.push('Team '+(cfg.teams.length+1));save('cfg',cfg);drawSetup()},
+  undo:()=>{dlg.close();undo()},close:()=>dlg.close(),rplay:()=>P.toggle(),rre:()=>P.restart()};
+const setCfg=()=>{save('cfg',cfg);const y=scrollY;drawSetup();scrollTo(0,y)};
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled)return; const d=b.dataset;
+  if(d.do)acts[d.do]&&acts[d.do]();
+  else if(d.slot)tapSlot(+d.slot);
+  else if(d.steal){G.stealing=+d.steal;commit();$('line').scrollIntoView({block:'center'})}
+  else if(d.mode){cfg.mode=d.mode;setCfg()}
+  else if(d.two){cfg.two=d.two==='1';setCfg()}
+  else if(d.genre){const g=+d.genre;cfg.genres=cfg.genres.includes(g)?cfg.genres.filter(x=>x!==g):[...cfg.genres,g];setCfg()}
+  else if(d.rm){cfg.teams.splice(+d.rm,1);setCfg()}
+  else if(d.off){off.has(d.off)?off.delete(d.off):off.add(d.off);save('off',[...off]);listSongs();if(!G)drawSetup()}
+  else if(d.del){own=own.filter(s=>s[4]!==d.del);save('own',own);listSongs();if(!G)drawSetup()} });
+$('menuBtn').onclick=menu;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.team){cfg.teams[+t.dataset.team]=t.value;save('cfg',cfg)}if(t.id==='sq'){q=t.value;listSongs()}});
+document.addEventListener('change',e=>{const t=e.target;if(['from','to','goal'].includes(t.id)){cfg[t.id]=+t.value;setCfg()}});
+document.addEventListener('submit',e=>{ if(e.target.id!=='addF')return; e.preventDefault();
+  const m=$('fU').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||$('fU').value.trim().match(/^([\w-]{11})$/), y=+$('fY').value, now=new Date().getFullYear();
+  if(!m){$('fM').textContent='Das ist kein gültiger YouTube-Link.';return}
+  if(!(y>=1900&&y<=now)){$('fM').textContent='Bitte ein Jahr zwischen 1900 und '+now+' eingeben.';return}
+  const id=rev(m[1]); if(all().some(s=>s[4]===id)){$('fM').textContent='Dieses Video ist schon in der Liste.';return}
+  own.push([$('fA').value.trim(),$('fT').value.trim(),y,+$('fG').value,id]);save('own',own);songs.add=true;songs();$('fM').textContent='Hinzugefügt.';if(!G)drawSetup() });
+
+/* ---------- Zweites Handy: spielt nur ab, verrät nichts ---------- */
+let remoteId=null;
+function route(){ const m=location.hash.match(/^#p=([\w-]+)$/), id=m&&dec(m[1]);
+  if(!id){remoteId=null;return false}
+  remoteId=id; show('remote'); $('menuBtn').hidden=true;
+  if(!$('rhint')){ $('remote').innerHTML='<h1 style="text-align:center;margin:12px 0">Hört gut zu!</h1><div id="rs"></div><p id="rhint" role="status" style="text-align:center"></p><div class="row ctl"><button class="go" id="pp" data-do="rplay" style="min-height:58px;font-size:20px">Abspielen</button><button data-do="rre">Von vorn</button></div><p style="text-align:center">Für den nächsten Song einfach die nächste Karte mit der Kamera scannen.</p>'; $('rs').append($('stage')) }
+  $('qr').hidden=$('front').hidden=true; P.play(id); return true }
+addEventListener('hashchange',route);
+if(!route()){ draw(); if(G){P.init(); if(G.phase==='play'&&!twoPhones()){P.want=null;const w=setInterval(()=>{if(P.ready){clearInterval(w);P.want=G.card;P.api.cueVideoById(rev(G.card));say('Tippt auf „Abspielen“, um weiterzuspielen.')}},300)}} }
+window.__pj={get G(){return G},P,SONGS};
+}
+</script>
+</body>
+</html>
