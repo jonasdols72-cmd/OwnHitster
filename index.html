@@ -2944,173 +2944,211 @@ const SONGS=[["Queen","Bohemian Rhapsody",1975,0,"QZcMIzUr9Jf"],
 ["Fettes Brot","Schwule Mädchen",2001,5,"MkNOjI0-m6q"]];
 const GENRES=['Rock','Metal','Pop','Disco & Soul','Hip-Hop & R&B','Deutschrap','Dance & Techno','Schlager & Party','Deutschpop & NDW'];
 const COLORS=['#c2321f','#3a3f47','#b3246b','#9a4a00','#5a35a8','#1f5fae','#00707a','#a11d3c','#2d6b2f'];
-const MODES={
-  original:{n:'Original',c:2,d:'Song an die richtige Stelle legen. Wer Titel und Interpret nennt, bekommt einen Chip.'},
-  pro:{n:'Pro',c:5,d:'Die Karte zählt nur, wenn ihr auch Titel und Interpret nennt. Keine neuen Chips.'},
-  expert:{n:'Experte',c:3,d:'Zusätzlich muss das genaue Jahr stimmen. Keine neuen Chips.'},
-  koop:{n:'Zusammen',c:5,d:'Alle spielen an einem Zeitstrahl. Jeder Fehler kostet einen Chip.'}};
-const MAXCHIPS=5;
+
+const MAX_PLAY_SEC = 45;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pj.'+k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem('pj.'+k,JSON.stringify(v))}catch{}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pj2.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('pj2.'+k,JSON.stringify(v))}catch{}};
 const rev=s=>[...s].reverse().join('');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let own=load('own',[]);              // eigene Songs, gleiches Format
-let off=new Set(load('off',[]));     // ausgeblendete IDs
-let cfg=Object.assign({teams:['Team 1','Team 2'],mode:'original',genres:GENRES.map((_,i)=>i),from:1950,to:2030,goal:10},load('cfg',{}));
-let G=load('game',null), hist=[];
+let own=load('own',[]);
+let off=new Set(load('off',[]));
+let cfg=Object.assign({
+  t1:'Team 1',
+  t2:'Team 2',
+  genres:GENRES.map((_,i)=>i),
+  from:1950,
+  to:2030,
+  goal:10,
+  startSec:30,
+  maxSec:45
+},load('cfg',{}));
+let G=load('game',null);
+
 const all=()=>SONGS.concat(own);
 const byId=id=>all().find(s=>s[4]===id)||(G&&G.keep&&G.keep[id])||['?','?',0,0,id];
 const pool=()=>all().filter(s=>!off.has(s[4])&&cfg.genres.includes(s[3])&&s[2]>=cfg.from&&s[2]<=cfg.to);
 
-/* ---------- YouTube ---------- */
-const P={api:null,ready:false,want:null,timer:0,heard:false,
+/* ---------- YouTube Player mit 45-Sekunden-Stopp ---------- */
+const P={api:null,ready:false,want:null,on:false,stopTimer:0,tickTimer:0,startedAt:0,
   init(){ if(this.api||this.loading)return; this.loading=true;
     window.onYouTubeIframeAPIReady=()=>{this.api=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},
       events:{onReady:()=>{this.ready=true;if(this.want)this.play(this.want)},onStateChange:e=>this.state(e.data),onError:e=>this.error(e.data)}})};
     const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>say('YouTube ist nicht erreichbar. Bitte Internetverbindung prüfen.');document.head.append(s)},
-  play(id){ this.want=id;this.heard=false;$('stage').classList.remove('tap');
+  clearTimers(){ clearTimeout(this.stopTimer); clearInterval(this.tickTimer); },
+  updateBar(){
+    if(!this.api||!this.ready||!this.on)return;
+    const limit=cfg.maxSec||MAX_PLAY_SEC;
+    const startSec=cfg.startSec??30;
+    let cur=0;
+    try{cur=this.api.getCurrentTime()||0}catch{}
+    const elapsed=Math.max(0,cur-startSec);
+    const pct=Math.min(100,(elapsed/limit)*100);
+    const bar=$('progBar'), txt=$('progTxt');
+    if(bar)bar.style.width=pct+'%';
+    if(txt)txt.textContent=`${Math.min(Math.floor(elapsed),limit)} / ${limit} Sek.`;
+    if(elapsed>=limit){ this.api.pauseVideo(); this.clearTimers(); say(`Stopp nach ${limit} Sekunden! Wer weiß es?`); }
+  },
+  play(id){
+    this.want=id; this.clearTimers();
+    const limit=cfg.maxSec||MAX_PLAY_SEC;
+    const startSec=cfg.startSec??30;
+    const bar=$('progBar'), txt=$('progTxt');
+    if(bar)bar.style.width='0%';
+    if(txt)txt.textContent=`0 / ${limit} Sek.`;
     if(!this.ready){this.init();say('Musik wird geladen …');return}
-    this.api.loadVideoById(rev(id)); say('Musik wird geladen …'); this.wait() },
-  wait(){ clearTimeout(this.timer); this.timer=setTimeout(()=>{ if(!this.heard){
-      if(this.asked){$('stage').classList.add('tap');say('Tippt jetzt direkt auf die Mitte der Schallplatte.')}
-      else say('Tippt auf „Abspielen“, um den Song zu starten.')}},4500) },
+    this.api.loadVideoById({videoId:rev(id),startSeconds:startSec});
+    say('Läuft ab '+startSec+' Sek. (max. '+limit+' Sek.) …');
+  },
   toggle(){ if(!this.ready){this.init();return}
-    if(this.on)this.api.pauseVideo(); else{this.asked=!this.heard;this.api.playVideo();if(!this.heard)this.wait()} },
-  restart(){ if(this.ready){this.api.seekTo(0,true);this.api.playVideo()} },
-  stop(){ clearTimeout(this.timer);this.want=null;if(this.ready)this.api.stopVideo();this.on=false;$('disc').classList.remove('spin') },
-  state(s){ this.on=s===1||s===3; if(s===1){this.heard=true;this.asked=false;clearTimeout(this.timer);$('stage').classList.remove('tap');say('')}
-    $('disc').classList.toggle('spin',s===1); const b=$('pp'); if(b)b.textContent=this.on?'Pause':'Abspielen'; },
-  error(c){ clearTimeout(this.timer);
-    if(c===153){say('YouTube blockiert den Player hier. Die Seite muss über eine Webadresse (https) geöffnet werden, nicht als Datei.');return}
-    if(remoteId){say('Dieser Song ist bei YouTube nicht mehr verfügbar. Bitte auf dem Spielgerät „Song defekt“ antippen.');return}
-    if(G&&G.phase==='play'&&this.want===G.card){broken(true)} }
+    if(this.on)this.api.pauseVideo(); else this.api.playVideo(); },
+  restart(){ if(!this.ready)return; this.api.seekTo(cfg.startSec??30,true); this.api.playVideo(); },
+  stop(){ this.clearTimers(); this.want=null; if(this.ready)try{this.api.stopVideo()}catch{}; this.on=false; $('disc').classList.remove('spin'); },
+  state(s){
+    this.on=(s===1||s===3);
+    $('disc').classList.toggle('spin',s===1);
+    const b=$('pp'); if(b)b.textContent=this.on?'Pause':'Abspielen';
+    if(s===1){
+      this.clearTimers();
+      this.tickTimer=setInterval(()=>this.updateBar(),250);
+    }else if(s===2||s===0){
+      this.clearTimers();
+    }
+  },
+  error(c){
+    this.clearTimers();
+    if(c===153){say('YouTube blockiert den Player hier. Bitte über die https-Adresse öffnen oder den QR-Code scannen.');return}
+    if(remoteId){say('Dieser Song ist bei YouTube nicht verfügbar.');return}
+    say('Song nicht verfügbar – bitte QR-Code scannen oder „Nächster Song“ tippen.');
+  }
 };
 const say=t=>{const h=$(remoteId?'rhint':'hint');if(h)h.textContent=t};
 
-/* ---------- Spielablauf ---------- */
-const commit=()=>{save('game',G);draw()};
-const snap=()=>{hist.push(JSON.stringify(G));if(hist.length>30)hist.shift()};
-const cur=()=>G.teams[G.turn];
-const yearOf=id=>byId(id)[2];
-const fits=(cards,slot,y)=>(slot===0||yearOf(cards[slot-1])<=y)&&(slot===cards.length||y<=yearOf(cards[slot]));
-function insert(t,id){let i=0;while(i<t.cards.length&&yearOf(t.cards[i])<=yearOf(id))i++;t.cards.splice(i,0,id);return i}
-function drawCard(){ if(!G.deck.length){G.deck=shuffle(G.discard.splice(0));}
-  return G.deck.pop()||null }
-function start(){
-  const p=shuffle(pool().map(s=>s[4])), coop=cfg.mode==='koop';
-  const names=coop?['Wir alle']:cfg.teams.map((t,i)=>t.trim()||'Team '+(i+1));
-  G={mode:cfg.mode,goal:cfg.goal,deck:p,discard:[],turn:0,phase:'ready',card:null,slot:null,steal:null,
-     teams:names.map(n=>({n,chips:MODES[cfg.mode].c,cards:[]})),keep:{}};
-  for(const id of p){const s=own.find(o=>o[4]===id);if(s)G.keep[id]=s}
-  G.teams.forEach(t=>t.cards.push(drawCard())); hist=[]; P.init(); show('game'); commit() }
-function next(){ snap(); G.card=drawCard(); if(!G.card){say('Keine Karten mehr im Stapel.');return}
-  Object.assign(G,{phase:'play',slot:null,steal:null,stealing:null}); G.res=null; commit(); if(!twoPhones())P.play(G.card) }
-function broken(auto){ off.add(G.card);save('off',[...off]); G.card=drawCard();
-  if(!G.card){G.phase='ready';commit();say('Keine Karten mehr im Stapel.');return}
-  Object.assign(G,{slot:null,steal:null,stealing:null}); commit();
-  if(!twoPhones())P.play(G.card); if(auto)say('Ein Song war nicht verfügbar. Neue Karte gezogen.') }
-function skip(){ if(cur().chips<1)return; snap(); cur().chips--; G.discard.push(G.card); G.card=drawCard(); Object.assign(G,{slot:null,steal:null,stealing:null}); commit(); if(G.card&&!twoPhones())P.play(G.card) }
-function buy(){ if(cur().chips<3)return; snap(); const id=drawCard(); if(!id)return; cur().chips-=3; const i=insert(cur(),id);
-  G.card=id; G.phase='done'; G.res={ok:true,to:G.turn,at:i,bought:true}; ended(); commit() }
-function tapSlot(i){ if(G.stealing!=null){ if(i===G.slot)return; snap(); G.steal={t:G.stealing,slot:i}; G.stealing=null } else if(!G.steal) G.slot=i; commit() }
-function reveal(){ if(G.slot==null)return; snap(); const t=cur(),y=yearOf(G.card),pos=fits(t.cards,G.slot,y);
-  G.phase='done'; G.res={pos,at:null};
-  if(G.steal)G.teams[G.steal.t].chips--;
-  if(pos&&(G.mode==='pro'||G.mode==='expert')){G.res.ask=true;commit();return}
-  settle(pos) }
-function settle(ok){ const r=G.res,t=cur(); r.ask=false; r.ok=ok;
-  if(ok){r.to=G.turn;r.at=insert(t,G.card)}
-  else if(G.steal&&!r.pos&&fits(t.cards,G.steal.slot,yearOf(G.card))){ const s=G.teams[G.steal.t]; r.to=G.steal.t; r.at=insert(s,G.card); if(G.mode==='pro'||G.mode==='expert')s.chips++ }
-  else{G.discard.push(G.card); if(G.mode==='koop')t.chips--}
-  ended(); commit() }
-function ended(){ const w=G.teams.findIndex(t=>t.cards.length>=G.goal); if(w>=0)G.over={w}; else if(G.mode==='koop'&&G.teams[0].chips<=0)G.over={w:-1} }
-function bonus(){ if(G.res.bonus)return; snap(); G.res.bonus=true; cur().chips=Math.min(MAXCHIPS,cur().chips+1); commit() }
-function pass(){ snap(); P.stop(); G.turn=(G.turn+1)%G.teams.length; Object.assign(G,{phase:'ready',card:null,slot:null,steal:null,res:null}); commit(); scrollTo({top:0}) }
-function undo(){ if(!hist.length)return; const was=G.card; G=JSON.parse(hist.pop()); if(G.card!==was)P.stop(); commit() }
-
 /* ---------- QR ---------- */
-const twoPhones=()=>cfg.two===true;
 const enc=id=>btoa('pj'+id).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
 const dec=h=>{try{const s=atob(h.replace(/-/g,'+').replace(/_/g,'/'));return /^pj[\w-]{11}$/.test(s)?s.slice(2):null}catch{return null}};
-const qrSvg=id=>{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#p='+enc(id));q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true})};
-let showQr=false;
+const qrSvg=url=>{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})};
+
+/* ---------- Spielablauf ---------- */
+const commit=()=>{save('game',G);draw()};
+function drawCard(){ if(!G.deck.length){G.deck=shuffle(G.discard.splice(0));} return G.deck.pop()||null; }
+function start(){
+  const p=shuffle(pool().map(s=>s[4]));
+  G={deck:p,discard:[],card:null,revealed:false,s1:0,s2:0,t1:cfg.t1.trim()||'Team 1',t2:cfg.t2.trim()||'Team 2',goal:cfg.goal,keep:{},qrMode:'yt'};
+  for(const id of p){const s=own.find(o=>o[4]===id);if(s)G.keep[id]=s}
+  P.init();
+  nextSong(false);
+}
+function nextSong(autoPlay=true){
+  P.stop();
+  const id=drawCard();
+  if(!id){say('Keine Songs mehr im Stapel.');return}
+  G.card=id; G.revealed=false;
+  commit();
+  if(autoPlay)P.play(id);
+}
+function givePoint(team){
+  if(team===1)G.s1++;
+  if(team===2)G.s2++;
+  G.revealed=true;
+  if(G.card)G.discard.push(G.card);
+  commit();
+}
+function broken(){
+  if(G.card){off.add(G.card);save('off',[...off]);}
+  nextSong(true);
+}
+function show(v){ for(const s of['setup','game','remote'])$(s).hidden=s!==v }
 
 /* ---------- Anzeige ---------- */
-const tile=(id,cls='')=>{const s=byId(id);return `<div class="tile ${cls}" style="background:${COLORS[s[3]]||COLORS[0]}"><strong>${s[2]}</strong><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`};
-const chipsTxt=n=>n===1?'1 Chip':n+' Chips';
-function show(v){ for(const s of['setup','game','remote'])$(s).hidden=s!==v }
 function draw(){
   if(!G)return drawSetup();
-  show('game'); const t=cur(),ph=G.phase,r=G.res,coop=G.mode==='koop';
-  $('teams').innerHTML=G.teams.map((x,i)=>`<div class="team ${i===G.turn?'on':''}"><b>${esc(x.n)}</b>${x.cards.length}/${G.goal} Karten, ${chipsTxt(x.chips)}</div>`).join('');
-  $('who').textContent=coop?'Ihr seid dran':t.n+' ist dran';
-  const qr=ph==='play'&&(twoPhones()||showQr); $('qr').hidden=!qr; if(qr)$('qr').innerHTML=qrSvg(G.card);
-  const f=$('front'); f.hidden=ph!=='done';
-  if(ph==='done'){const s=byId(G.card);f.style.background=COLORS[s[3]]||COLORS[0];f.innerHTML=`<b>${esc(s[1])}</b><span class="y">${s[2]}</span><i>${esc(s[0])}</i>`}
-  if(ph==='ready')say('');
-  $('ctl').innerHTML=ph==='ready'?'':twoPhones()?(ph==='play'?`<button data-do="skip" ${t.chips<1?'disabled':''}>Neuer Song (1 Chip)</button><button class="link" data-do="broken">Song defekt</button>`:''):
-    `<button id="pp" data-do="pp">${P.on?'Pause':'Abspielen'}</button><button data-do="re">Von vorn</button>`+(ph==='play'?`<button data-do="qr">${showQr?'QR ausblenden':'QR-Code'}</button><button data-do="skip" ${t.chips<1?'disabled':''}>Neuer Song (1 Chip)</button><button class="link" data-do="broken">Song defekt</button>`:'');
-  if(ph==='play'&&twoPhones())say('Scannt den Code mit der Kamera des zweiten Handys.');
-  /* Zeitstrahl */
-  const owner=ph==='done'&&r.to!=null?G.teams[r.to]:t; let h='';
-  if(ph==='play'){ for(let i=0;i<=t.cards.length;i++){
-      const mine=G.slot===i, st=G.steal&&G.steal.slot===i;
-      h+=`<button class="slot ${mine?'on':st?'steal':''}" data-slot="${i}" aria-label="Platz ${i+1}">${mine?'Hier':st?esc(G.teams[G.steal.t].n.slice(0,9)):'+'}</button>`;
-      if(i<t.cards.length)h+=tile(t.cards[i]) } }
-  else h=owner.cards.map((id,i)=>tile(id,ph==='done'&&r.at===i?'new':'')).join('');
-  const L=$('line'),x=L.scrollLeft; L.innerHTML=h; L.scrollLeft=x;
-  if(ph==='done'&&r.at!=null){const n=L.querySelector('.new');if(n)L.scrollLeft=n.offsetLeft-L.clientWidth/2+52}
-  /* Aktionen */
+  show('game');
+  const s=byId(G.card);
+  const limit=cfg.maxSec||MAX_PLAY_SEC;
+  $('teams').innerHTML=`
+    <div class="team on" style="flex:1;text-align:center"><b>${esc(G.t1)}</b><span style="font-size:22px;font-family:var(--big)">${G.s1}</span> / ${G.goal}</div>
+    <div class="team on" style="flex:1;text-align:center"><b>${esc(G.t2)}</b><span style="font-size:22px;font-family:var(--big)">${G.s2}</span> / ${G.goal}</div>`;
+  $('who').textContent=`Noch ${G.deck.length} Songs im Stapel`;
+
+  const showQr=(G.qrOn!==false)&&!G.revealed;
+  $('qr').hidden=!showQr;
+  if(showQr){
+    const startSec=cfg.startSec??30; const ytUrl='https://youtu.be/'+rev(G.card)+(startSec>0?`?t=${startSec}`:'');
+    const url=G.qrMode==='app'?(location.href.split('#')[0]+'#p='+enc(G.card)):ytUrl;
+    $('qr').innerHTML=qrSvg(url)+`<div class="note" style="font-size:12px;margin-top:4px;text-align:center">${G.qrMode==='app'?'App-Player-Link':'Direkt zu YouTube (Premium)'}</div>`;
+  }
+  const f=$('front'); f.hidden=!G.revealed;
+  if(G.revealed){
+    f.style.background=COLORS[s[3]]||COLORS[0];
+    f.innerHTML=`<b>${esc(s[1])}</b><span class="y">${s[2]}</span><i>${esc(s[0])}</i>`;
+  }
+
+  $('ctl').innerHTML=`
+    <div style="width:100%;max-width:340px;margin:0 auto 6px">
+      <div style="height:8px;background:#0002;border-radius:99px;overflow:hidden"><div id="progBar" style="height:100%;width:0%;background:var(--red);transition:width .2s linear"></div></div>
+      <div id="progTxt" class="note" style="text-align:center;font-size:13px;margin-top:2px">0 / ${limit} Sek.</div>
+    </div>
+    <button id="pp" data-do="pp">${P.on?'Pause':'Abspielen'}</button>
+    <button data-do="re">Von vorn</button>
+    <button data-do="toggleQr">${G.qrOn===false?'QR zeigen':'QR ausblenden'}</button>
+    <button data-do="switchQr">${G.qrMode==='app'?'QR: YouTube':'QR: App'}</button>
+    <button class="link" data-do="broken">Song defekt</button>`;
+
+  const winner=G.s1>=G.goal?G.t1:(G.s2>=G.goal?G.t2:null);
   let a='';
-  if(G.over&&ph==='done'&&!r.ask){ const w=G.over.w;
-    a=`<div class="res"><h2>${w<0?'Keine Chips mehr':coop?'Geschafft!':esc(G.teams[w].n)+' gewinnt!'}</h2><p>${w<0?`Ihr habt ${G.teams[0].cards.length} von ${G.goal} Karten gesammelt.`:`${G.goal} Karten liegen richtig im Zeitstrahl.`}</p></div><button class="go" data-do="again">Neue Runde</button><button data-do="toSetup">Einstellungen ändern</button>` }
-  else if(ph==='ready') a=`<button class="go" data-do="next">Karte ziehen</button>${coop?'':`<button data-do="buy" ${t.chips<3?'disabled':''}>3 Chips gegen eine Karte tauschen</button>`}<p class="note">Noch ${G.deck.length} Karten im Stapel.</p>`;
-  else if(ph==='play'){
-    if(G.stealing!=null) a=`<div class="res"><b>${esc(G.teams[G.stealing].n)}:</b> Tippt im Zeitstrahl auf den Platz, der eurer Meinung nach stimmt.</div><button data-do="noSteal">Doch kein Einspruch</button>`;
-    else if(G.slot==null) a='<p style="text-align:center">Wo gehört der Song hin? Tippt auf ein Plus im Zeitstrahl.</p>';
-    else{ a='<button class="go" data-do="reveal">Karte aufdecken</button>';
-      if(!coop&&!G.steal){const o=G.teams.map((x,i)=>i!==G.turn&&x.chips>0?`<button data-steal="${i}">${esc(x.n)}</button>`:'').join('');
-        if(o)a+=`<div><p><b>Einspruch?</b> Wer glaubt, dass die Karte falsch liegt, setzt einen Chip auf einen anderen Platz.</p><div class="row">${o}</div></div>`}
-      else if(G.steal)a+=`<p class="note">${esc(G.teams[G.steal.t].n)} hat Einspruch eingelegt.</p><button data-do="unSteal">Einspruch zurücknehmen</button>` } }
-  else if(r.ask) a=`<div class="res"><h2>Der Platz stimmt</h2><p>${G.mode==='expert'?'Habt ihr vor dem Aufdecken auch Titel, Interpret und das genaue Jahr richtig genannt?':'Habt ihr vor dem Aufdecken auch Titel und Interpret richtig genannt?'}</p></div><button class="go" data-do="yes">Ja, Karte behalten</button><button data-do="no">Nein, Karte ablegen</button>`;
-  else{ const won=r.to!=null;
-    const head=r.bought?'Karte eingetauscht':r.ok?'Richtig!':won?esc(G.teams[r.to].n)+' klaut die Karte':r.pos?'Leider keine Karte':'Leider falsch';
-    const txt=r.bought?'Sie liegt schon an der richtigen Stelle.':r.ok?'Die Karte bleibt im Zeitstrahl.':won?'Der Einspruch war richtig.':coop?'Das kostet einen Chip.':'Die Karte kommt auf den Ablagestapel.';
-    a=`<div class="res ${r.ok||won?'':'bad'}"><h2>${head}</h2><p>${txt}</p></div>`;
-    if(G.mode==='original'&&!r.bought)a+=r.bonus?'<p class="note">Chip gutgeschrieben.</p>':`<button data-do="bonus" ${t.chips>=MAXCHIPS?'disabled':''}>${t.chips>=MAXCHIPS?`${esc(t.n)} hat schon ${MAXCHIPS} Chips`:'Titel und Interpret genannt: 1 Chip dazu'}</button>`;
-    a+=r.bought?'<button class="go" data-do="cont">Weiter mit dem Zug</button>':`<button class="go" data-do="pass">${coop?'Nächste Karte':'Weiter zum nächsten Team'}</button>` }
+  if(winner){
+    a+=`<div class="res"><h2>${esc(winner)} gewinnt!</h2><p>Endstand: ${esc(G.t1)} ${G.s1} – ${G.s2} ${esc(G.t2)}</p></div>
+        <button class="go" data-do="again">Neue Runde</button>
+        <button data-do="toSetup">Einstellungen ändern</button>`;
+  }else{
+    if(!G.revealed){
+      a+=`<button class="go" data-do="reveal">Lösung aufdecken</button>`;
+    }
+    a+=`<div class="row" style="gap:10px">
+          <button class="go grow" style="background:#1f5fae;color:#fff;min-height:54px" data-do="p1">+1 Punkt ${esc(G.t1)}</button>
+          <button class="go grow" style="background:#a11d3c;color:#fff;min-height:54px" data-do="p2">+1 Punkt ${esc(G.t2)}</button>
+        </div>
+        <button data-do="next">Nächster Song (ohne Punkt)</button>`;
+  }
   $('act').innerHTML=a;
 }
+
 function drawSetup(){
-  show('setup'); const n=pool().length,min=cfg.teams.length+cfg.goal, coop=cfg.mode==='koop';
+  show('setup'); const n=pool().length;
   const decades=[1950,1960,1970,1980,1990,2000,2010,2020];
-  $('setup').innerHTML=`<h1>Wann kam der Song raus?</h1><p>Hört rein, legt die Karte in euren Zeitstrahl und sammelt als Erste ${cfg.goal} Karten.</p>
-  ${location.protocol==='file:'?'<p class="warn">Als Datei geöffnet spielt YouTube keine Musik ab. Ladet die Seite zuerst ins Internet hoch, die Anleitung liegt bei.</p>':''}
-  <div ${coop?'hidden':''}><h3>Teams</h3><div class="list">${cfg.teams.map((t,i)=>`<div class="row" style="flex-wrap:nowrap"><input id="t${i}" data-team="${i}" maxlength="24" aria-label="Name von Team ${i+1}" value="${esc(t)}">${cfg.teams.length>2?`<button data-rm="${i}" aria-label="Team ${i+1} entfernen">Entfernen</button>`:''}</div>`).join('')}</div>
-  ${cfg.teams.length<10?'<p><button data-do="addTeam">Team hinzufügen</button></p>':''}</div>
-  <h3>Spielart</h3><div class="modes">${Object.entries(MODES).map(([k,m])=>`<button data-mode="${k}" aria-pressed="${cfg.mode===k}">${m.n}<span>${m.d}</span></button>`).join('')}</div>
-  <h3>Genres</h3><div class="chips">${GENRES.map((g,i)=>`<button data-genre="${i}" aria-pressed="${cfg.genres.includes(i)}">${esc(g)}</button>`).join('')}</div>
-  <h3>Jahre und Ziel</h3><div class="row"><label class="grow">Von<select id="from">${decades.map(d=>`<option value="${d}" ${cfg.from===d?'selected':''}>${d}</option>`).join('')}</select></label>
-  <label class="grow">Bis<select id="to">${decades.map(d=>`<option value="${d+9}" ${(cfg.to===d+9||cfg.to>2029&&d===2020)?'selected':''}>${d===2020?'heute':d+9}</option>`).join('')}</select></label>
-  <label class="grow">Karten zum Sieg<select id="goal">${[5,7,10,12,15].map(d=>`<option ${cfg.goal===d?'selected':''}>${d}</option>`).join('')}</select></label></div>
-  <h3>Musik</h3><div class="modes"><button data-two="0" aria-pressed="${!cfg.two}">Auf diesem Handy<span>Der Song startet beim Ziehen der Karte.</span></button><button data-two="1" aria-pressed="${!!cfg.two}">Auf einem zweiten Handy<span>Jede Karte zeigt einen QR-Code zum Scannen, etwa mit dem Handy an der Musikbox.</span></button></div>
-  <p style="margin-top:24px"><b>${n} Songs</b> passen zu eurer Auswahl.${n<min*2?' Bitte wählt mehr Genres oder Jahre.':''}</p>
-  <div class="row"><button class="go grow" style="min-height:58px;font-size:20px" data-do="start" ${n<min*2?'disabled':''}>Spiel starten</button><button data-do="songs">Songs verwalten</button><button data-do="qrSheet">QR-Karten</button><button data-do="rules">Regeln</button></div>` }
+  $('setup').innerHTML=`<h1>Plattenjahr Live</h1>
+  <p>Spielt direkt vor Ort wie beim Original: Song abspielen (max. ${cfg.maxSec} Sek.) oder QR-Code mit dem <b>YouTube-Premium-Handy</b> scannen und Punkte selbst vergeben.</p>
+  ${location.protocol==='file:'?'<p class="warn">Als Datei geöffnet blockiert YouTube den Player. Über GitHub Pages (https) oder per QR-Code läuft es.</p>':''}
+  <h3>Teams</h3>
+  <div class="row">
+    <label class="grow">Team 1<input id="t1" maxlength="24" value="${esc(cfg.t1)}"></label>
+    <label class="grow">Team 2<input id="t2" maxlength="24" value="${esc(cfg.t2)}"></label>
+  </div>
+  <h3>Genres</h3>
+  <div class="chips">${GENRES.map((g,i)=>`<button data-genre="${i}" aria-pressed="${cfg.genres.includes(i)}">${esc(g)}</button>`).join('')}</div>
+  <h3>Jahre, Spielzeit & Ziel</h3>
+  <div class="row">
+    <label class="grow">Von<select id="from">${decades.map(d=>`<option value="${d}" ${cfg.from===d?'selected':''}>${d}</option>`).join('')}</select></label>
+    <label class="grow">Bis<select id="to">${decades.map(d=>`<option value="${d+9}" ${(cfg.to===d+9||cfg.to>2029&&d===2020)?'selected':''}>${d===2020?'heute':d+9}</option>`).join('')}</select></label>
+    <label class="grow">Start ab<select id="startSec">${[0,15,30,45,60].map(d=>`<option value="${d}" ${(cfg.startSec??30)===d?'selected':''}>${d===0?'Anfang (0 Sek.)':d+' Sek.'}</option>`).join('')}</select></label>
+    <label class="grow">Max. Dauer<select id="maxSec">${[30,45,60,90].map(d=>`<option value="${d}" ${cfg.maxSec===d?'selected':''}>${d} Sek.</option>`).join('')}</select></label>
+    <label class="grow">Punkte zum Sieg<select id="goal">${[5,7,10,12,15,20].map(d=>`<option value="${d}" ${cfg.goal===d?'selected':''}>${d}</option>`).join('')}</select></label>
+  </div>
+  <p style="margin-top:20px"><b>${n} Songs</b> passen zu eurer Auswahl.</p>
+  <div class="row">
+    <button class="go grow" style="min-height:58px;font-size:20px" data-do="start" ${n<2?'disabled':''}>Spiel starten</button>
+    <button data-do="songs">Songs verwalten</button>
+    <button data-do="qrSheet">QR-Karten</button>
+  </div>`;
+}
 
 /* ---------- Dialoge ---------- */
 const dlg=$('dlg'); const open=h=>{dlg.innerHTML=h+'<p><button data-do="close" class="go">Schließen</button></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
-const rules=()=>open(`<h2>So wird gespielt</h2><ul>
-<li>Jedes Team startet mit einer offenen Karte und seinen Chips.</li>
-<li>Zieht eine Karte und hört den Song. Tippt dann auf den Platz im Zeitstrahl, an den er vom Erscheinungsjahr her gehört.</li>
-<li>Deckt die Karte auf. Liegt sie richtig, behaltet ihr sie. Bei gleichem Jahr zählen beide Seiten als richtig.</li>
-<li>Wer zuerst die vereinbarte Zahl an Karten hat, gewinnt.</li></ul>
-<h3>Chips</h3><ul><li><b>Neuer Song:</b> 1 Chip, wenn ihr am Zug seid.</li><li><b>Einspruch:</b> Ein anderes Team setzt 1 Chip auf einen anderen Platz. Lag die Karte falsch und stimmt dieser Platz, bekommt es die Karte.</li><li><b>Tauschen:</b> 3 Chips gegen eine Karte, ohne zu raten.</li><li><b>Verdienen:</b> Sagt Titel und Interpret laut, bevor ihr aufdeckt. Ist beides richtig, gibt es 1 Chip, höchstens ${MAXCHIPS} insgesamt. Das gilt nur in der Spielart Original.</li></ul>
-<h3>Spielarten</h3><ul>${Object.values(MODES).map(m=>`<li><b>${m.n}</b> (${m.c} Chips): ${m.d}</li>`).join('')}</ul>`);
 let q='';
-function songs(){ open(`<h2>Songs verwalten</h2><p class="note">Achtung, hier stehen Titel und Jahr. Änderungen gelten auf diesem Gerät ab der nächsten Runde.</p>
+function songs(){ open(`<h2>Songs verwalten</h2><p class="note">Änderungen gelten auf diesem Gerät ab der nächsten Runde.</p>
 <details ${songs.add?'open':''}><summary style="font-weight:800;padding:10px 0;cursor:pointer">Eigenen Song hinzufügen</summary><form id="addF" class="list">
 <label>YouTube-Link<input id="fU" required inputmode="url" autocomplete="off"></label><label>Interpret<input id="fA" required maxlength="80"></label><label>Titel<input id="fT" required maxlength="80"></label>
 <div class="row"><label class="grow">Erscheinungsjahr<input id="fY" required inputmode="numeric" pattern="[0-9]{4}"></label><label class="grow">Genre<select id="fG">${GENRES.map((g,i)=>`<option value="${i}">${esc(g)}</option>`).join('')}</select></label></div>
@@ -3119,13 +3157,11 @@ function songs(){ open(`<h2>Songs verwalten</h2><p class="note">Achtung, hier st
 function listSongs(){ const w=q.toLowerCase().split(/\s+/).filter(Boolean), f=all().filter(s=>{const h=(s[0]+' '+s[1]+' '+s[2]).toLowerCase();return w.every(x=>h.includes(x))}).sort((a,b)=>a[0].localeCompare(b[0],'de'));
   $('sc').textContent=f.length+(f.length===1?' Song':' Songs')+(f.length>80?', die ersten 80 werden angezeigt':'')+(off.size?`, ${off.size} ausgeschaltet`:'');
   $('sl').innerHTML=f.slice(0,80).map(s=>`<li class="${off.has(s[4])?'off':''}"><span><b>${esc(s[1])}</b><br>${esc(s[0])}, ${s[2]}</span>${own.includes(s)?`<button data-del="${s[4]}">Löschen</button>`:''}<button data-off="${s[4]}">${off.has(s[4])?'Einschalten':'Ausschalten'}</button></li>`).join('') }
-function menu(){ open(`<h2>Menü</h2><div class="list" style="margin-top:14px">${G?`<button data-do="undo" ${hist.length?'':'disabled'}>Letzten Schritt rückgängig</button>`:''}<button data-do="rules">Regeln</button><button data-do="songs">Songs verwalten</button>${G?'<button data-do="toSetup">Spiel beenden und neu einstellen</button>':''}</div>`) }
-
-/* ---------- Eingaben ---------- */
+function menu(){ open(`<h2>Menü</h2><div class="list" style="margin-top:14px"><button data-do="songs">Songs verwalten</button><button data-do="qrSheet">QR-Karten drucken</button>${G?'<button data-do="toSetup">Spiel beenden / Einstellungen</button>':''}</div>`) }
 function qrSheet(){
   const list=pool().slice(0,50);
   const cards=list.map(s=>{
-    const url='https://youtu.be/'+rev(s[4]);
+    const startSec=cfg.startSec??30; const url='https://youtu.be/'+rev(s[4])+(startSec>0?`?t=${startSec}`:'');
     const q=qrcode(0,'M');q.addData(url);q.make();
     return `<div class="qrcard"><b>${s[2]}</b><br><small>${esc(s[1])}</small>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<small>${esc(s[0])}</small></div>`;
   }).join('');
@@ -3134,44 +3170,65 @@ function qrSheet(){
     <p class="noprint"><button class="go" onclick="window.print()">Als PDF drucken</button></p>
     <div class="qrgrid">${cards}</div>`);
 }
-const acts={next,skip,buy,reveal,bonus,pass,start,rules,songs,qrSheet,broken:()=>broken(false),
-  pp:()=>P.toggle(),re:()=>P.restart(),qr:()=>{showQr=!showQr;draw()},
-  yes:()=>{snap();settle(true)},no:()=>{snap();settle(false)},
-  cont:()=>{snap();P.stop();Object.assign(G,{phase:'ready',card:null,res:null});commit()},
-  noSteal:()=>{G.stealing=null;commit()},unSteal:()=>{G.steal=null;commit()},
-  again:()=>{P.stop();start()},toSetup:()=>{P.stop();G=null;save('game',null);dlg.close();drawSetup();scrollTo(0,0)},
-  addTeam:()=>{cfg.teams.push('Team '+(cfg.teams.length+1));save('cfg',cfg);drawSetup()},
-  undo:()=>{dlg.close();undo()},close:()=>dlg.close(),rplay:()=>P.toggle(),rre:()=>P.restart()};
+
+/* ---------- Events ---------- */
+const acts={
+  start,
+  next:()=>nextSong(true),
+  reveal:()=>{G.revealed=true;commit()},
+  p1:()=>givePoint(1),
+  p2:()=>givePoint(2),
+  broken,
+  pp:()=>P.toggle(),
+  re:()=>P.restart(),
+  toggleQr:()=>{G.qrOn=(G.qrOn===false);commit()},
+  switchQr:()=>{G.qrMode=G.qrMode==='app'?'yt':'app';commit()},
+  again:()=>{P.stop();start()},
+  toSetup:()=>{P.stop();G=null;save('game',null);if(dlg.open)dlg.close();drawSetup();scrollTo(0,0)},
+  songs,qrSheet,close:()=>dlg.close(),
+  rplay:()=>P.toggle(),rre:()=>P.restart()
+};
 const setCfg=()=>{save('cfg',cfg);const y=scrollY;drawSetup();scrollTo(0,y)};
-document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled)return; const d=b.dataset;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled)return; const d=b.dataset;
   if(d.do)acts[d.do]&&acts[d.do]();
-  else if(d.slot)tapSlot(+d.slot);
-  else if(d.steal){G.stealing=+d.steal;commit();$('line').scrollIntoView({block:'center'})}
-  else if(d.mode){cfg.mode=d.mode;setCfg()}
-  else if(d.two){cfg.two=d.two==='1';setCfg()}
   else if(d.genre){const g=+d.genre;cfg.genres=cfg.genres.includes(g)?cfg.genres.filter(x=>x!==g):[...cfg.genres,g];setCfg()}
-  else if(d.rm){cfg.teams.splice(+d.rm,1);setCfg()}
   else if(d.off){off.has(d.off)?off.delete(d.off):off.add(d.off);save('off',[...off]);listSongs();if(!G)drawSetup()}
-  else if(d.del){own=own.filter(s=>s[4]!==d.del);save('own',own);listSongs();if(!G)drawSetup()} });
+  else if(d.del){own=own.filter(s=>s[4]!==d.del);save('own',own);listSongs();if(!G)drawSetup()}
+});
 $('menuBtn').onclick=menu;
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.team){cfg.teams[+t.dataset.team]=t.value;save('cfg',cfg)}if(t.id==='sq'){q=t.value;listSongs()}});
-document.addEventListener('change',e=>{const t=e.target;if(['from','to','goal'].includes(t.id)){cfg[t.id]=+t.value;setCfg()}});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='t1'){cfg.t1=t.value;save('cfg',cfg)}
+  if(t.id==='t2'){cfg.t2=t.value;save('cfg',cfg)}
+  if(t.id==='sq'){q=t.value;listSongs()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(['from','to','goal','maxSec','startSec'].includes(t.id)){cfg[t.id]=+t.value;setCfg()}
+});
 document.addEventListener('submit',e=>{ if(e.target.id!=='addF')return; e.preventDefault();
   const m=$('fU').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||$('fU').value.trim().match(/^([\w-]{11})$/), y=+$('fY').value, now=new Date().getFullYear();
   if(!m){$('fM').textContent='Das ist kein gültiger YouTube-Link.';return}
   if(!(y>=1900&&y<=now)){$('fM').textContent='Bitte ein Jahr zwischen 1900 und '+now+' eingeben.';return}
   const id=rev(m[1]); if(all().some(s=>s[4]===id)){$('fM').textContent='Dieses Video ist schon in der Liste.';return}
-  own.push([$('fA').value.trim(),$('fT').value.trim(),y,+$('fG').value,id]);save('own',own);songs.add=true;songs();$('fM').textContent='Hinzugefügt.';if(!G)drawSetup() });
+  own.push([$('fA').value.trim(),$('fT').value.trim(),y,+$('fG').value,id]);save('own',own);songs.add=true;songs();$('fM').textContent='Hinzugefügt.';if(!G)drawSetup()
+});
 
-/* ---------- Zweites Handy: spielt nur ab, verrät nichts ---------- */
+/* ---------- Zweites Handy (Remote-Player) ---------- */
 let remoteId=null;
-function route(){ const m=location.hash.match(/^#p=([\w-]+)$/), id=m&&dec(m[1]);
+function route(){
+  const m=location.hash.match(/^#p=([\w-]+)$/), id=m&&dec(m[1]);
   if(!id){remoteId=null;return false}
   remoteId=id; show('remote'); $('menuBtn').hidden=true;
-  if(!$('rhint')){ $('remote').innerHTML='<h1 style="text-align:center;margin:12px 0">Hört gut zu!</h1><div id="rs"></div><p id="rhint" role="status" style="text-align:center"></p><div class="row ctl"><button class="go" id="pp" data-do="rplay" style="min-height:58px;font-size:20px">Abspielen</button><button data-do="rre">Von vorn</button></div><p style="text-align:center">Für den nächsten Song einfach die nächste Karte mit der Kamera scannen.</p>'; $('rs').append($('stage')) }
-  $('qr').hidden=$('front').hidden=true; P.play(id); return true }
+  if(!$('rhint')){
+    $('remote').innerHTML='<h1 style="text-align:center;margin:12px 0">Hört gut zu!</h1><div id="rs"></div><p id="rhint" role="status" style="text-align:center"></p><div class="row ctl"><button class="go" id="pp" data-do="rplay" style="min-height:58px;font-size:20px">Abspielen</button><button data-do="rre">Von vorn</button></div><p style="text-align:center">Stoppt automatisch nach '+(cfg.maxSec||45)+' Sekunden.</p>';
+    $('rs').append($('stage'));
+  }
+  $('qr').hidden=$('front').hidden=true; P.play(id); return true;
+}
 addEventListener('hashchange',route);
-if(!route()){ draw(); if(G){P.init(); if(G.phase==='play'&&!twoPhones()){P.want=null;const w=setInterval(()=>{if(P.ready){clearInterval(w);P.want=G.card;P.api.cueVideoById(rev(G.card));say('Tippt auf „Abspielen“, um weiterzuspielen.')}},300)}} }
+if(!route()){ draw(); if(G)P.init(); }
 window.__pj={get G(){return G},P,SONGS};
 }
 </script>
